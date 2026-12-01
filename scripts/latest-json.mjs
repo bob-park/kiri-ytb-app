@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REPO = "bob-park/kiri-app";
+const REPO = "bob-park/kiri-ytb-app";
 const PLATFORMS = [{ suffix: ".app.tar.gz.sig", key: "darwin-aarch64" }];
 
 /**
@@ -43,7 +43,7 @@ if (isMain) {
     console.error("src-tauri/tauri.conf.json: plugins.updater.pubkey is empty (see docs/development.md)");
     process.exit(1);
   }
-  const dir = mkdtempSync(join(tmpdir(), "kiri-sig-"));
+  const dir = mkdtempSync(join(tmpdir(), "kiri-ytb-sig-"));
   execFileSync("gh", ["release", "download", tag, "-R", REPO, "-p", "*.sig", "-D", dir], { stdio: "inherit" });
   const sigs = readdirSync(dir).map((name) => ({ name, body: readFileSync(join(dir, name), "utf8") }));
   const manifest = buildManifest(tag, sigs);

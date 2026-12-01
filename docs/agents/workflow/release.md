@@ -14,15 +14,15 @@ related:
 ## Steps
 
 1. The version is already bumped on `master` by the merge ([versioning](versioning.md)). Pull `master` and run the four checks.
-2. Run `scripts/release-macos.sh`. It runs `yarn sidecars`, builds, notarizes and uploads the dmg, `kiri_<v>_aarch64.app.tar.gz` and its `.sig` to the draft release `v<v>` (`--target master`).
+2. Run `scripts/release-macos.sh`. It runs `yarn sidecars`, builds, notarizes and uploads the dmg, `kiri-ytb_<v>_aarch64.app.tar.gz` and its `.sig` to the draft release `v<v>` (`--target master`).
 3. Write the release notes, then run `node scripts/latest-json.mjs v<v>`.
 4. Publish with `gh release edit v<v> --draft=false`.
 
 ## Updater signing key
 
-The key pair already exists. The private half lives only in the login keychain (`tauri-updater-kiri` / `tauri-updater-kiri-pw`, from `APP_NAME` in `scripts/load-updater-key-macos.sh`). The public half is `plugins.updater.pubkey`.
+The key pair already exists. The private half lives only in the login keychain (`tauri-updater-kiri-ytb` / `tauri-updater-kiri-ytb-pw`, from `APP_NAME` in `scripts/load-updater-key-macos.sh`). The public half is `src-tauri/updater.key.pub` and, with the same text, `plugins.updater.pubkey` (kept equal by the `conf_pubkey_matches_updater_key_pub` test).
 
-- **Store it on a new Mac:** `security add-generic-password -a "$USER" -s tauri-updater-kiri -w '<content>'` and `-s tauri-updater-kiri-pw -w '<password>'`. The value is the key **content**, not a path.
+- **Store it on a new Mac:** `security add-generic-password -a "$USER" -s tauri-updater-kiri-ytb -w '<content>'` and `-s tauri-updater-kiri-ytb-pw -w '<password>'`. The value is the key **content**, not a path.
 - **Sign a file by hand:** `source scripts/load-updater-key-macos.sh`, then `yarn tauri signer sign --app-version <v> <file>`. `yarn tauri build` already signs the updater artifacts, so this is only for re-signing.
 
 ## Rules for agents

@@ -18,8 +18,8 @@ const LOCK = [
 ].join("\n\n");
 
 const FIXTURES = {
-  "package.json": `{\n  "name": "kiri",\n  "version": "0.3.1",\n  "devDependencies": {\n    "x": "1.0.0"\n  }\n}\n`,
-  "src-tauri/tauri.conf.json": `{\n  "productName": "kiri",\n  "version": "0.3.1"\n}\n`,
+  "package.json": `{\n  "name": "kiri-ytb",\n  "version": "0.3.1",\n  "devDependencies": {\n    "x": "1.0.0"\n  }\n}\n`,
+  "src-tauri/tauri.conf.json": `{\n  "productName": "kiri-ytb",\n  "version": "0.3.1"\n}\n`,
   "src-tauri/Cargo.toml": manifest("kiri-ytb-app"),
   "crates/kiri-ytb-core/Cargo.toml": manifest("kiri-ytb-core"),
   "crates/kiri-ytb-cli/Cargo.toml": manifest("kiri-ytb-cli"),
@@ -27,7 +27,7 @@ const FIXTURES = {
 };
 
 function setup(overrides = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "kiri-bump-"));
+  const dir = mkdtempSync(join(tmpdir(), "kiri-ytb-bump-"));
   copyFileSync(SCRIPT, join(dir, "bump-version-up.sh"));
   for (const [path, body] of Object.entries({ ...FIXTURES, ...overrides })) {
     mkdirSync(dirname(join(dir, path)), { recursive: true });

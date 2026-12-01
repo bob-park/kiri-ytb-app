@@ -17,17 +17,17 @@ related:
 | Field | Notes |
 | ----- | ----- |
 | `version` | source of truth for the app version — changed only by `bump-version-up.sh` ([versioning](./workflow/versioning.md)) |
-| `productName`, `identifier` | `kiri` / `org.bobpark.kiri`; the identifier names every data dir and the CLI socket path, so never change it casually |
+| `productName`, `identifier` | `kiri-ytb` / `org.bobpark.kiri-ytb`; the identifier names every data dir and the CLI socket path, so never change it casually |
 | `app.windows` | empty: `main` and `settings` are built in `app/windows.rs` after state exists |
 | `app.security.csp` | `img-src` allows `https:` for YouTube thumbnails |
 | `bundle.targets` | `app`, `dmg` |
 | `bundle.externalBin` | `binaries/kiri-ytb-cli` ([build-run](./build-run.md#setup)) |
 | `bundle.macOS` | `minimumSystemVersion` 14.2, hardened runtime |
 | `bundle.createUpdaterArtifacts` | `true` — bundle builds need the signing key |
-| `plugins.updater.pubkey` | public half of the updater key. `build.rs` fails a release build when it is empty ([release](../release.md)) |
-| `plugins.updater.endpoints` | `https://github.com/bob-park/kiri-app/releases/latest/download/latest.json` |
+| `plugins.updater.pubkey` | public half of the updater key, the same text as `src-tauri/updater.key.pub` (the `conf_pubkey_matches_updater_key_pub` test keeps them equal). `build.rs` fails a release build when it is empty ([release](../release.md)) |
+| `plugins.updater.endpoints` | `https://github.com/bob-park/kiri-ytb-app/releases/latest/download/latest.json` |
 
-`Info.plist` registers the `.kiripart` document package type.
+`Info.plist` registers the `.kiriytbpart` document package type.
 
 ## Capabilities
 
@@ -42,7 +42,7 @@ related:
 | `APPLE_SIGNING_IDENTITY` (Developer ID) | `~/.config/apple/.env` (shared by all apps) | `scripts/release-macos.sh` (code signing) |
 | App Store Connect API key ID / issuer ID | login keychain, services `tauri-apple-api-key` / `tauri-apple-api-issuer` | `scripts/release-macos.sh` (notarization) |
 | App Store Connect API private key | `~/.config/apple/AuthKey_<key id>.p8` | `scripts/release-macos.sh` (`APPLE_API_KEY_PATH`) |
-| `TAURI_SIGNING_PRIVATE_KEY` (+ password) | login keychain, services `tauri-updater-kiri` / `tauri-updater-kiri-pw`, exported by `source scripts/load-updater-key-macos.sh` | `yarn tauri build`, `scripts/release-macos.sh` |
+| `TAURI_SIGNING_PRIVATE_KEY` (+ password) | login keychain, services `tauri-updater-kiri-ytb` / `tauri-updater-kiri-ytb-pw`, exported by `source scripts/load-updater-key-macos.sh` | `yarn tauri build`, `scripts/release-macos.sh` |
 | `GITHUB_NPM_AUTH_TOKEN` | shell env | `yarn install` (`@bob-park/*` from GitHub Packages) |
 | `GITHUB_TOKEN` | Actions-provided | `bump-version.yml` |
 

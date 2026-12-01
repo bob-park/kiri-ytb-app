@@ -75,7 +75,7 @@ src-tauri/gen/
 .DS_Store
 
 *.dll
-# kiri
+# kiri-ytb
 node_modules/
 dist/
 .yarn/

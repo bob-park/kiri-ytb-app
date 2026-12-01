@@ -22,11 +22,11 @@ crates/
 │   ├── engine.rs  queue.rs   # Engine (queue, concurrency, cancellation) · QueueState + QueueStore trait
 │   ├── pipeline.rs  runner.rs# one job: download → encode → move · child processes
 │   ├── ytdlp.rs  ffmpeg.rs   # args + output parsers
-│   ├── tools.rs  files.rs    # yt-dlp/Deno installer · output files and .kiripart packages
+│   ├── tools.rs  files.rs    # yt-dlp/Deno installer · output files and .kiriytbpart packages
 │   ├── ipc.rs  model.rs      # CLI socket protocol · Job model (the frontend/CLI contract)
 │   └── testutil.rs           # test-only fake tools
 └── kiri-ytb-cli/
-    ├── src/main.rs           # `kiri` binary (clap)
+    ├── src/main.rs           # `kiri-ytb` binary (clap)
     └── tests/cli.rs          # CLI against a fake socket
 
 src/

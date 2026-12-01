@@ -1,6 +1,6 @@
 # Aurora Glass
 
-kiri's visual language since the 2026-10 redesign: translucent glass surfaces floating over a slowly drifting aurora of brand-colored light. Both windows (main and settings) use it. Brand colors come from [kraken-design.md](./kraken-design.md); where the two disagree (fonts, radius, surfaces, shadows), **this file wins**.
+kiri-ytb's visual language since the 2026-10 redesign: translucent glass surfaces floating over a slowly drifting aurora of brand-colored light. Both windows (main and settings) use it. Brand colors come from [kraken-design.md](./kraken-design.md); where the two disagree (fonts, radius, surfaces, shadows), **this file wins**.
 
 All values below live in `src/app/globals.css`. Components use the token classes, never literal colors.
 
@@ -48,7 +48,7 @@ A new token gets a value for both themes (or a comment saying why one value serv
 
 - Pretendard Variable (npm `pretendard`), falling back to `-apple-system`, Helvetica Neue. Chosen for Korean rendering.
 - Body 14px. Small UI text uses arbitrary sizes from the mockups (10–13px) where needed.
-- The logo is `kiri.` with the dot in the brand color.
+- The logo is `kiri-ytb.` with the dot in the brand color.
 
 ## 3. Glass
 
@@ -69,7 +69,7 @@ A new token gets a value for both themes (or a comment saying why one value serv
 
 ## 5. Main window
 
-- **Header:** the `kiri.` logo and a settings button whose gear turns on hover. "Clear completed" stays available.
+- **Header:** the `kiri-ytb.` logo and a settings button whose gear turns on hover. "Clear completed" stays available.
 - **Empty state:** a floating download icon on a glass pedestal, `⌘` `V` keycaps and the hint to paste a YouTube link. Pressing ⌘V plays the keycap press.
 - **Options sheet:** a `<dialog>` modal floating 10px from the window edges (`inset-x-2.5 bottom-2.5`, radius 20px) over a blurred scrim, springing up from the bottom. Loading video info shows a shimmering skeleton. Selected quality/format chips grow slightly and switch to the brand fill. The download button uses `--gradient-progress` and scales down when pressed.
 - **Job card:** one glass card with thumbnail, title, status text and percent. The bar flows with `--gradient-progress` (downloading) or `--gradient-progress-encoding` (converting), turns `bg-success` when completed, and a ✓ badge pops in with a spreading ring. New cards drop in with the spring; removed cards collapse out.

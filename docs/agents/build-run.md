@@ -10,7 +10,7 @@ related:
 
 # Build & Run
 
-> Run `yarn sidecars` once after cloning (the `kiri` CLI), then `yarn tauri dev` runs the app with hot reload. `yarn tauri build --no-bundle` checks a release compile without signing keys. Releases go through `scripts/release-macos.sh` ([release](./workflow/release.md)).
+> Run `yarn sidecars` once after cloning (the `kiri-ytb` CLI), then `yarn tauri dev` runs the app with hot reload. `yarn tauri build --no-bundle` checks a release compile without signing keys. Releases go through `scripts/release-macos.sh` ([release](./workflow/release.md)).
 
 ## Setup
 
@@ -42,7 +42,7 @@ Build output goes to the workspace `target/` (not `src-tauri/target/`).
 ## Gotchas
 
 - **It's a menu-bar app:** closing the main window doesn't quit (with "close to menu bar" on). Quit from the tray before rerunning `yarn tauri dev`; otherwise single-instance just focuses the old process.
-- **Real user data:** dev builds use the same identifier as the installed app, so `yarn tauri dev` reads and writes `~/Library/Application Support/org.bobpark.kiri/` (`kiri.db`, `bin/`, `kiri.sock`). Back it up before experimenting, or quit the installed app first — only one instance can own the CLI socket.
-- **CLI against dev:** `./target/release/kiri list` (or `target/debug/kiri`). `KIRI_SOCKET` overrides the socket path.
-- **`.kiripart` packages** show as folders under `yarn tauri dev`, because the package type is registered by the bundled `Info.plist`. Build a debug `.app` and register it with `lsregister -f` to check.
+- **Real user data:** dev builds use the same identifier as the installed app, so `yarn tauri dev` reads and writes `~/Library/Application Support/org.bobpark.kiri-ytb/` (`kiri-ytb.db`, `bin/`, `kiri-ytb.sock`). Back it up before experimenting, or quit the installed app first — only one instance can own the CLI socket.
+- **CLI against dev:** `./target/release/kiri-ytb list` (or `target/debug/kiri-ytb`). `KIRI_YTB_SOCKET` overrides the socket path.
+- **`.kiriytbpart` packages** show as folders under `yarn tauri dev`, because the package type is registered by the bundled `Info.plist`. Build a debug `.app` and register it with `lsregister -f` to check.
 - **After adding a JS dependency:** the first dev load may show a transient "Invalid hook call" while Vite re-optimizes deps. It is gone after the automatic reload.

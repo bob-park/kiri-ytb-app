@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Agent-agnostic guide for **kiri** (`org.bobpark.kiri`), a macOS (Apple Silicon) YouTube downloader built with Tauri 2 (Rust + React): a Cargo workspace with a Tauri-free engine (`crates/kiri-ytb-core`), a `kiri` CLI (`crates/kiri-ytb-cli`) and the app (`src-tauri` + `src/`). Detailed rules are split into topic files under [`docs/agents/`](docs/agents/), so an agent loads only what a task needs.
+Agent-agnostic guide for **kiri-ytb** (`org.bobpark.kiri-ytb`), a macOS (Apple Silicon) YouTube downloader built with Tauri 2 (Rust + React): a Cargo workspace with a Tauri-free engine (`crates/kiri-ytb-core`), a `kiri-ytb` CLI (`crates/kiri-ytb-cli`) and the app (`src-tauri` + `src/`). Detailed rules are split into topic files under [`docs/agents/`](docs/agents/), so an agent loads only what a task needs.
 
 Each topic doc opens with YAML frontmatter (`title`, `scope`, `applies_to`, `related`) and a one-line TL;DR blockquote. Skimming the first few lines tells you whether it applies.
 
@@ -15,7 +15,7 @@ Find the matching entry in the Map or in "How to use", open that doc, and check 
 ## Map
 
 ### Foundations
-- [Project Overview](docs/agents/overview.md): what kiri is and isn't, platform, names and identifiers
+- [Project Overview](docs/agents/overview.md): what kiri-ytb is and isn't, platform, names and identifiers
 - [Tech Stack](docs/agents/tech-stack.md): libraries and tools, where versions are pinned
 
 ### Architecture & Structure

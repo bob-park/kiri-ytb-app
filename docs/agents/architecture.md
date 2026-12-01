@@ -11,14 +11,14 @@ related:
 
 # Architecture
 
-> A Cargo workspace of three crates: `kiri-ytb-core` (Tauri-free engine), `kiri-ytb-cli` (the `kiri` binary) and `kiri-ytb-app` (`src-tauri`, the Tauri app). The React SPA (one bundle, one screen per window label) reaches Rust only through `call()` → `#[tauri::command]`; the CLI reaches the same `Engine` through a Unix socket. Front and back are split into **domains with the same name** on both sides.
+> A Cargo workspace of three crates: `kiri-ytb-core` (Tauri-free engine), `kiri-ytb-cli` (the `kiri-ytb` binary) and `kiri-ytb-app` (`src-tauri`, the Tauri app). The React SPA (one bundle, one screen per window label) reaches Rust only through `call()` → `#[tauri::command]`; the CLI reaches the same `Engine` through a Unix socket. Front and back are split into **domains with the same name** on both sides.
 
 ## Workspace
 
 | Crate | Path | Depends on | Holds |
 | ----- | ---- | ---------- | ----- |
 | `kiri-ytb-core` | `crates/kiri-ytb-core` | — (no `tauri`, no `rusqlite`) | `model` (Job, Preset, Tools), `engine` (queue + concurrent runs + cancellation), `pipeline` (yt-dlp → ffmpeg → move), `ytdlp`/`ffmpeg` (args and output parsers), `runner` (child processes, process-group kill), `files`, `tools` (yt-dlp/FFmpeg/Deno releases and installer), `ipc` (CLI socket protocol), `queue` (`QueueState`, the `QueueStore` trait) |
-| `kiri-ytb-cli` | `crates/kiri-ytb-cli` | `kiri-ytb-core` | the `kiri` CLI: `status`, `list`, `add`, `stop`, `remove`, `transcode` over the socket |
+| `kiri-ytb-cli` | `crates/kiri-ytb-cli` | `kiri-ytb-core` | the `kiri-ytb` CLI: `status`, `list`, `add`, `stop`, `remove`, `transcode` over the socket |
 | `kiri-ytb-app` (lib `kiri_ytb_lib`) | `src-tauri` | `kiri-ytb-core`, Tauri | app shell, domains (`settings`, `queue`, `tools`), SQLite |
 
 The CLI and the app cannot merge: the CLI is a separate process that talks to the running app. `kiri-ytb-core` stays Tauri-free so both can use it.
@@ -27,7 +27,7 @@ The CLI and the app cannot merge: the CLI is a separate process that talks to th
 
 `tauri.conf.json` `bundle.externalBin` ships one binary next to the app executable (`app::sidecar(name)` resolves it):
 
-- `kiri-ytb-cli` — `scripts/build-cli.sh` builds `kiri-ytb-cli` in release mode. Settings → CLI links it to `/usr/local/bin/kiri` (`app/cli_install.rs`).
+- `kiri-ytb-cli` — `scripts/build-cli.sh` builds `kiri-ytb-cli` in release mode. Settings → CLI links it to `/usr/local/bin/kiri-ytb` (`app/cli_install.rs`).
 
 `yarn sidecars` runs it into `src-tauri/binaries/` (git-ignored). Tauri's build checks that it exists, so run it before the first build.
 
@@ -50,8 +50,8 @@ UI
   → kiri_ytb_core::engine::Engine   queue commands call the engine directly (queue)
 
 CLI
-  kiri <cmd>  (crates/kiri-ytb-cli)
-  ⇢ Unix socket ~/Library/Application Support/org.bobpark.kiri/kiri.sock  (KIRI_SOCKET overrides)
+  kiri-ytb <cmd>  (crates/kiri-ytb-cli)
+  ⇢ Unix socket ~/Library/Application Support/org.bobpark.kiri-ytb/kiri-ytb.sock  (KIRI_YTB_SOCKET overrides)
   → app/ipc_server.rs           binds the socket, hands connections to kiri_ytb_core::ipc::serve
   → kiri_ytb_core::engine::Engine   the same Engine the UI uses
 ```
@@ -86,15 +86,15 @@ Dependencies point one way: `commands → domain core → shared`, and anything 
 
 ## Storage
 
-- `kiri.db` in `app_local_data_dir` (`~/Library/Application Support/org.bobpark.kiri/`). Schema in `shared/migrations/`, version in `PRAGMA user_version` ([sqlite-migrations](./conventions/sqlite-migrations.md)).
+- `kiri-ytb.db` in `app_local_data_dir` (`~/Library/Application Support/org.bobpark.kiri-ytb/`). Schema in `shared/migrations/`, version in `PRAGMA user_version` ([sqlite-migrations](./conventions/sqlite-migrations.md)).
 - Tables: `settings` (one row per section `general` / `download` / `update`, value = that section's JSON), `jobs` (one row per job, `data` = serde JSON of `kiri_ytb_core::model::Job`), `meta` (`next_job_id`).
 - **One-time import:** at startup, `settings::import_json` and `queue::import_json` copy `settings.json` / `queue.json` (pre-SQLite versions) into an empty DB, then rename the file to `*.json.migrated`. A failed import keeps the file and starts from defaults.
-- Outside the DB: tools in `<app data>/bin/`, per-job logs in `~/Library/Logs/org.bobpark.kiri/jobs/`, the CLI socket `kiri.sock`.
+- Outside the DB: tools in `<app data>/bin/`, per-job logs in `~/Library/Logs/org.bobpark.kiri-ytb/jobs/`, the CLI socket `kiri-ytb.sock`.
 
 ## Startup (`lib.rs` → `setup`)
 
 1. Plugins: single-instance (must be first; a second launch calls `windows::show_main`), log, opener, dialog, clipboard-manager, updater.
-2. Open + migrate `kiri.db`, import legacy JSON, then `manage` `AppState`, `IpcState`, `UpdateState`, `ToolsState`.
+2. Open + migrate `kiri-ytb.db`, import legacy JSON, then `manage` `AppState`, `IpcState`, `UpdateState`, `ToolsState`.
 3. Build the `Engine` with `SqliteQueueStore`, tool paths (all in `<app data>/bin/`) and the settings-derived config; `manage` it.
 4. Show the `main` window, build the tray and the macOS app menu.
 5. Start the engine, the IPC server, the one-time tools install (`tools::commands::spawn`: downloads whichever of yt-dlp, FFmpeg, Deno is missing, then kicks the engine) and the periodic updater. The engine holds queued jobs (restored ones included) until every tool file exists. Tool updates are never checked at startup: only from Settings → Updates or after a failed download (the yt-dlp hint), and installed only on request.
@@ -105,7 +105,7 @@ Windows are built in code (`app/windows.rs`); `tauri.conf.json` lists none.
 
 | Label | Screen | Size | Opened by |
 | ----- | ------ | ---- | --------- |
-| `main` | `src/app/App.tsx` | 760×680, min 600×560 | launch, tray double-click or "Open kiri", second launch |
+| `main` | `src/app/App.tsx` | 760×680, min 600×560 | launch, tray double-click or "Open kiri-ytb", second launch |
 | `settings` | `src/app/settings/SettingsApp.tsx` | 560×460, fixed | ⌘, in the main window (`open_settings`), settings links in the UI |
 
 - Closing `main` hides it and drops the Dock icon when `general.close_to_tray` is on (the app lives in the menu bar); otherwise it quits.

@@ -1,7 +1,7 @@
 ---
 title: Project Overview
 scope: "**"
-applies_to: onboarding, deciding whether a change fits kiri
+applies_to: onboarding, deciding whether a change fits kiri-ytb
 related:
   - ./tech-stack.md
   - ./architecture.md
@@ -10,14 +10,14 @@ related:
 
 # Project Overview
 
-> kiri is a macOS (Apple Silicon) menu-bar app that downloads YouTube videos: paste a link with ⌘V, pick quality/format/subtitles, and a queue downloads with yt-dlp and converts with ffmpeg. A `kiri` CLI controls the running app's queue. Tauri 2 (Rust) + React.
+> kiri-ytb is a macOS (Apple Silicon) menu-bar app that downloads YouTube videos: paste a link with ⌘V, pick quality/format/subtitles, and a queue downloads with yt-dlp and converts with ffmpeg. A `kiri-ytb` CLI controls the running app's queue. Tauri 2 (Rust) + React.
 
 ## What it is
 
 - **The app** (`src-tauri` + `src/`): a `main` window (queue, options sheet) and a `settings` window (General / Download / CLI / Updates), a menu-bar tray, auto-update from GitHub Releases.
 - **The engine** (`crates/kiri-ytb-core`): Tauri-free queue, download pipeline (yt-dlp → ffmpeg → move), tool installer (yt-dlp, FFmpeg, Deno; missing ones installed at startup, updates manual), CLI socket protocol.
-- **The CLI** (`crates/kiri-ytb-cli`, binary `kiri`): bundled as a sidecar and linked to `/usr/local/bin/kiri` from Settings → CLI. It talks to the running app over a Unix socket.
-- **Storage:** one SQLite file, `kiri.db`, for settings and the queue.
+- **The CLI** (`crates/kiri-ytb-cli`, binary `kiri-ytb`): bundled as a sidecar and linked to `/usr/local/bin/kiri-ytb` from Settings → CLI. It talks to the running app over a Unix socket.
+- **Storage:** one SQLite file, `kiri-ytb.db`, for settings and the queue.
 
 ## What it is not
 
@@ -30,8 +30,8 @@ related:
 
 | Thing | Value |
 | ----- | ----- |
-| Product name / window title | `kiri` |
-| Bundle identifier | `org.bobpark.kiri` |
-| Cargo packages | `kiri-ytb-app` (lib `kiri_ytb_lib`, in `src-tauri`), `kiri-ytb-core`, `kiri-ytb-cli` (binary `kiri`) |
-| npm package | `kiri` |
-| Repository | `bob-park/kiri-app` |
+| Product name / window title | `kiri-ytb` |
+| Bundle identifier | `org.bobpark.kiri-ytb` |
+| Cargo packages | `kiri-ytb-app` (lib `kiri_ytb_lib`, in `src-tauri`), `kiri-ytb-core`, `kiri-ytb-cli` (binary `kiri-ytb`) |
+| npm package | `kiri-ytb` |
+| Repository | `bob-park/kiri-ytb-app` |
