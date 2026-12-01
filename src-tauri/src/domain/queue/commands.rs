@@ -5,7 +5,7 @@ use crate::{
     app::{tray, updater},
     shared::error::AppResult,
 };
-use kiri_core::{engine::Engine, ytdlp::VideoInfo};
+use kiri_ytb_core::{engine::Engine, ytdlp::VideoInfo};
 use tauri::{AppHandle, Emitter, State};
 
 /// Payload: the full job list. Emitted by `on_change`.

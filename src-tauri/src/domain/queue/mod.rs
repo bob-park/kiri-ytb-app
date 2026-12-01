@@ -8,7 +8,7 @@ pub use model::{Job, NewJob};
 pub use repository::SqliteQueueStore;
 
 use crate::shared::error::{AppError, AppResult};
-use kiri_core::queue::{JsonQueueStore, QueueStore};
+use kiri_ytb_core::queue::{JsonQueueStore, QueueStore};
 use rusqlite::Connection;
 use std::{fs, path::Path};
 
@@ -37,7 +37,7 @@ pub fn import_json(conn: &Connection, path: &Path) -> AppResult<bool> {
 mod tests {
     use super::{model::QueueState, *};
     use crate::shared::{db::open_in_memory, error::AppError};
-    use kiri_core::{
+    use kiri_ytb_core::{
         model::{JobOptions, JobSource, JobState, Preset},
         queue::QueueStore,
     };

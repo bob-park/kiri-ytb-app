@@ -13,9 +13,9 @@ NC='\033[0m' # No Color
 
 TAURI_CONF="src-tauri/tauri.conf.json"
 PACKAGE_JSON="package.json"
-CARGO_TOMLS=("src-tauri/Cargo.toml" "crates/kiri-core/Cargo.toml" "crates/kiri-cli/Cargo.toml")
+CARGO_TOMLS=("src-tauri/Cargo.toml" "crates/kiri-ytb-core/Cargo.toml" "crates/kiri-ytb-cli/Cargo.toml")
 CARGO_LOCK="Cargo.lock"
-CRATE_NAMES=("kiri-app" "kiri-core" "kiri-cli")
+CRATE_NAMES=("kiri-ytb-app" "kiri-ytb-core" "kiri-ytb-cli")
 FILES=("$TAURI_CONF" "$PACKAGE_JSON" "${CARGO_TOMLS[@]}" "$CARGO_LOCK")
 
 for f in "${FILES[@]}"; do

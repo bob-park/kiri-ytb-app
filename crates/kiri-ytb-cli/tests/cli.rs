@@ -1,5 +1,5 @@
-//! Runs the CLI binary against a real socket server (a kiri-core Engine standing in for the app).
-use kiri_core::{
+//! Runs the CLI binary against a real socket server (a kiri-ytb-core Engine standing in for the app).
+use kiri_ytb_core::{
     engine::{Engine, EngineConfig, EnginePaths},
     ipc,
     model::{Preset, Tools},

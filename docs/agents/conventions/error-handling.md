@@ -1,6 +1,6 @@
 ---
 title: Error Handling
-scope: src-tauri/src/**, crates/kiri-core/src/engine.rs, src/shared/api/**, src/domain/*/queries/**
+scope: src-tauri/src/**, crates/kiri-ytb-core/src/engine.rs, src/shared/api/**, src/domain/*/queries/**
 applies_to: returning an error from Rust, handling a failed command in the UI
 related:
   - ./tauri-commands.md
@@ -23,7 +23,7 @@ related:
 | `SchemaTooNew { found, supported }` | `SCHEMA_TOO_NEW` | DB written by a newer app version (`db::migrate` refuses to run against it) |
 | `NotFound(String)` | `NOT_FOUND` | reserved; engine misses arrive as `Engine(NotFound)` |
 | `Failed(String)` | `FAILED` | shell failures with no better code (window, CLI link) |
-| `Engine(EngineError)` | the engine's code, uppercased | queue/probe failures from `kiri_core::engine` |
+| `Engine(EngineError)` | the engine's code, uppercased | queue/probe failures from `kiri_ytb_core::engine` |
 
 Engine codes (`EngineError::code()` uppercased in `engine_code`): `NOT_FOUND`, `NOT_STOPPABLE`, `NOT_RESTARTABLE`, `YTDLP_MISSING`, `INVALID_URL`, `PROBE_FAILED`, `BAD_QUALITY`, `BAD_PRESET`, `SOURCE_NOT_FOUND`, `INVALID_MEDIA`. The exhaustive match breaks the build when the engine gains a variant; the test `engine_codes_are_uppercased` checks the spelling.
 

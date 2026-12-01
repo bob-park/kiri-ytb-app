@@ -18,7 +18,7 @@ related:
 mise install
 export GITHUB_NPM_AUTH_TOKEN=…   # read:packages, for @bob-park/* lint configs
 mise exec -- yarn install
-mise exec -- yarn sidecars       # src-tauri/binaries/: kiri-cli
+mise exec -- yarn sidecars       # src-tauri/binaries/: kiri-ytb-cli
 ```
 
 - Always use Yarn 4.18.1 (mise). A global Yarn 1 rewrites `yarn.lock`.

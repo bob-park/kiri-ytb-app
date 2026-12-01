@@ -1,4 +1,4 @@
-/** Mirrors `crates/kiri-core/src/model.rs` and `ytdlp.rs` (snake_case keys). */
+/** Mirrors `crates/kiri-ytb-core/src/model.rs` and `ytdlp.rs` (snake_case keys). */
 import type { Preset } from '@/domain/settings/apis/settings.dto';
 
 /** `#[serde(tag = "kind", content = "message")]` */

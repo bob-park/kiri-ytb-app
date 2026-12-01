@@ -7,7 +7,7 @@ pub mod repository;
 pub use model::Settings;
 
 use crate::shared::error::{AppError, AppResult};
-use kiri_core::{engine::EngineConfig, model::Preset};
+use kiri_ytb_core::{engine::EngineConfig, model::Preset};
 use rusqlite::Connection;
 use serde_json::Value;
 use std::{

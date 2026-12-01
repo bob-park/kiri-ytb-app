@@ -14,12 +14,12 @@ related:
 
 | Command | Covers | Lives in |
 | ------- | ------ | -------- |
-| `cargo test --workspace` | `kiri-core` (engine, pipeline with fake tools, parsers, IPC, files, tools), `kiri-cli` (against a fake socket), `kiri-app` (settings/queue domains and import, migrations, `AppError` serialization, updater/tray/quit/cli_install helpers, native i18n, the pubkey guard) | `#[cfg(test)] mod tests` at the bottom of each Rust file; `crates/kiri-cli/tests/` |
+| `cargo test --workspace` | `kiri-ytb-core` (engine, pipeline with fake tools, parsers, IPC, files, tools), `kiri-ytb-cli` (against a fake socket), `kiri-ytb-app` (settings/queue domains and import, migrations, `AppError` serialization, updater/tray/quit/cli_install helpers, native i18n, the pubkey guard) | `#[cfg(test)] mod tests` at the bottom of each Rust file; `crates/kiri-ytb-cli/tests/` |
 | `yarn test` | pure TS logic (`src/**/*.test.ts`) and scripts (`scripts/*.test.mjs`) | next to the file under test |
 | `yarn typecheck` | types, including missing i18n keys | — |
 | `yarn lint` | ESLint + Prettier (`eslint src`) | — |
 
-Run node/yarn through mise (`mise exec -- yarn test`). `cargo test -p <crate>` (`kiri-core`, `kiri-cli`, `kiri-app`) runs one crate while iterating. The Rust tests need the `kiri-cli` sidecar in `src-tauri/binaries/` ([build-run](./build-run.md#setup)).
+Run node/yarn through mise (`mise exec -- yarn test`). `cargo test -p <crate>` (`kiri-ytb-core`, `kiri-ytb-cli`, `kiri-ytb-app`) runs one crate while iterating. The Rust tests need the `kiri-ytb-cli` sidecar in `src-tauri/binaries/` ([build-run](./build-run.md#setup)).
 
 ## What to test
 
@@ -27,7 +27,7 @@ Run node/yarn through mise (`mise exec -- yarn test`). `cargo test -p <crate>` (
 - **Rust:**
   - Test through the domain's public API in `mod.rs`, against `db::open_in_memory()`.
   - Cover the rejection paths too: invalid input saves nothing, and unknown stored values fall back.
-  - Engine and pipeline: use `kiri-core`'s `testutil` (shell scripts standing in for yt-dlp/ffmpeg) and `tempfile`.
+  - Engine and pipeline: use `kiri-ytb-core`'s `testutil` (shell scripts standing in for yt-dlp/ffmpeg) and `tempfile`.
 - **First launch, reopen, import:** use `tempfile::tempdir()` with `db::open(path)`.
 - **Frontend:**
   - Extract decisions into pure functions in `src/utils/` (or `src/shared/i18n/locale.ts`) and test those, e.g. `resolveTheme`, `nextPhase`, `resolveLocale`, `mergeSettings`.

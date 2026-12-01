@@ -1,4 +1,4 @@
-//! The /usr/local/bin/kiri → bundled kiri-cli symlink, and its commands.
+//! The /usr/local/bin/kiri → bundled kiri-ytb-cli symlink, and its commands.
 use crate::{
     app::{ipc_server::IpcState, sidecar},
     shared::error::{AppError, AppResult},
@@ -57,10 +57,10 @@ fn needs_admin(e: &io::Error) -> bool {
     )
 }
 
-/// Whether an existing link is kiri's: it points at `target`, or is a stale kiri-cli link
+/// Whether an existing link is kiri's: it points at `target`, or is a stale kiri-ytb-cli link
 /// left behind by moving the app.
 fn is_ours(target: &Path, link: &Path) -> bool {
-    fs::read_link(link).is_ok_and(|p| p == target || p.file_name() == Some("kiri-cli".as_ref()))
+    fs::read_link(link).is_ok_and(|p| p == target || p.file_name() == Some("kiri-ytb-cli".as_ref()))
 }
 
 pub fn install(target: &Path, link: &Path) -> Result<(), String> {
@@ -116,7 +116,7 @@ pub fn uninstall(target: &Path, link: &Path) -> Result<(), String> {
 
 #[tauri::command]
 pub fn cli_status(ipc: State<'_, IpcState>) -> AppResult<CliStatus> {
-    let target = sidecar("kiri-cli");
+    let target = sidecar("kiri-ytb-cli");
     Ok(CliStatus {
         installed: is_installed(&target, Path::new(LINK)),
         link: LINK.into(),
@@ -135,12 +135,12 @@ async fn blocking(f: impl FnOnce() -> Result<(), String> + Send + 'static) -> Ap
 
 #[tauri::command]
 pub async fn install_cli() -> AppResult<()> {
-    blocking(|| install(&sidecar("kiri-cli"), Path::new(LINK))).await
+    blocking(|| install(&sidecar("kiri-ytb-cli"), Path::new(LINK))).await
 }
 
 #[tauri::command]
 pub async fn uninstall_cli() -> AppResult<()> {
-    blocking(|| uninstall(&sidecar("kiri-cli"), Path::new(LINK))).await
+    blocking(|| uninstall(&sidecar("kiri-ytb-cli"), Path::new(LINK))).await
 }
 
 #[cfg(test)]
@@ -150,7 +150,7 @@ mod tests {
     #[test]
     fn install_and_uninstall_in_writable_dir() {
         let d = tempfile::tempdir().unwrap();
-        let target = d.path().join("kiri-cli");
+        let target = d.path().join("kiri-ytb-cli");
         fs::write(&target, "").unwrap();
         let link = d.path().join("bin/kiri");
         fs::create_dir(d.path().join("bin")).unwrap();
@@ -168,16 +168,16 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let link = d.path().join("kiri");
         std::os::unix::fs::symlink("/somewhere/else", &link).unwrap();
-        assert!(uninstall(&d.path().join("kiri-cli"), &link).is_err());
+        assert!(uninstall(&d.path().join("kiri-ytb-cli"), &link).is_err());
         assert!(fs::symlink_metadata(&link).is_ok());
     }
 
     #[test]
-    fn install_replaces_stale_kiri_cli_link() {
+    fn install_replaces_stale_kiri_ytb_cli_link() {
         let d = tempfile::tempdir().unwrap();
-        let target = d.path().join("kiri-cli");
+        let target = d.path().join("kiri-ytb-cli");
         let link = d.path().join("kiri");
-        std::os::unix::fs::symlink("/Old/kiri.app/Contents/MacOS/kiri-cli", &link).unwrap();
+        std::os::unix::fs::symlink("/Old/kiri.app/Contents/MacOS/kiri-ytb-cli", &link).unwrap();
         install(&target, &link).unwrap();
         assert!(is_installed(&target, &link));
     }
@@ -187,7 +187,7 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let link = d.path().join("kiri");
         std::os::unix::fs::symlink("/somewhere/else", &link).unwrap();
-        assert!(install(&d.path().join("kiri-cli"), &link).is_err());
+        assert!(install(&d.path().join("kiri-ytb-cli"), &link).is_err());
         assert_eq!(fs::read_link(&link).unwrap(), Path::new("/somewhere/else"));
     }
 
@@ -196,7 +196,7 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let link = d.path().join("kiri");
         fs::write(&link, "mine").unwrap();
-        assert!(install(&d.path().join("kiri-cli"), &link).is_err());
+        assert!(install(&d.path().join("kiri-ytb-cli"), &link).is_err());
         assert_eq!(fs::read_to_string(&link).unwrap(), "mine");
     }
 
@@ -211,14 +211,17 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let link = d.path().join("kiri");
         std::os::unix::fs::symlink("/somewhere/else", &link).unwrap();
-        assert!(!is_installed(&d.path().join("kiri-cli"), &link));
+        assert!(!is_installed(&d.path().join("kiri-ytb-cli"), &link));
     }
 
     #[test]
     fn shell_quote_rejects_dangerous_paths() {
         assert_eq!(
-            shell_quote(Path::new("/Applications/kiri.app/Contents/MacOS/kiri-cli")).unwrap(),
-            "'/Applications/kiri.app/Contents/MacOS/kiri-cli'"
+            shell_quote(Path::new(
+                "/Applications/kiri.app/Contents/MacOS/kiri-ytb-cli"
+            ))
+            .unwrap(),
+            "'/Applications/kiri.app/Contents/MacOS/kiri-ytb-cli'"
         );
         assert!(shell_quote(Path::new("/tmp/a'b")).is_err());
         assert!(shell_quote(Path::new("/tmp/a\"b")).is_err());

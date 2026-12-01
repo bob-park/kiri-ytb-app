@@ -1,6 +1,6 @@
 //! kiri CLI: inspects and controls the queue of the running kiri app.
 use clap::{Parser, Subcommand};
-use kiri_core::{
+use kiri_ytb_core::{
     ipc::{self, ClientError, Request, Response},
     model::{Job, JobState},
 };
@@ -236,7 +236,7 @@ fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kiri_core::model::{JobOptions, JobSource, Preset};
+    use kiri_ytb_core::model::{JobOptions, JobSource, Preset};
 
     fn job(id: u64, state: JobState, progress: f32) -> Job {
         Job {

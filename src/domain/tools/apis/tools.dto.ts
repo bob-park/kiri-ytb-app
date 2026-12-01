@@ -1,4 +1,4 @@
-/** Mirrors `kiri_core::tools::ToolName` (serde names). */
+/** Mirrors `kiri_ytb_core::tools::ToolName` (serde names). */
 export type ToolName = 'yt-dlp' | 'ffmpeg' | 'deno';
 
 /** Mirrors `src-tauri/src/domain/tools/mod.rs` `ToolInfo`. */
@@ -9,7 +9,7 @@ export interface ToolInfo {
   latest: string | null;
 }
 
-/** Mirrors `kiri_core::tools::Progress`: bytes received for the tool being installed. */
+/** Mirrors `kiri_ytb_core::tools::Progress`: bytes received for the tool being installed. */
 export interface ToolProgress {
   done: number;
   /** `null` when a server did not report a size. */

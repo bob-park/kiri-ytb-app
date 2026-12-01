@@ -1,6 +1,6 @@
 //! Quit confirmation: with downloads running, quitting asks first.
 use crate::app::{i18n, windows};
-use kiri_core::engine::Engine;
+use kiri_ytb_core::engine::Engine;
 use std::{
     sync::atomic::{AtomicBool, Ordering},
     time::Duration,

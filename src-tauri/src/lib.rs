@@ -6,7 +6,7 @@ mod shared;
 
 use app::{cli_install, ipc_server, quit, state::AppState, tray, updater, windows};
 use domain::{queue, settings, tools};
-use kiri_core::{
+use kiri_ytb_core::{
     engine::{Engine, EnginePaths},
     model::Tools,
 };

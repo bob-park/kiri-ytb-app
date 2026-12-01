@@ -7,7 +7,7 @@ use crate::{
     },
     domain::settings::Settings,
 };
-use kiri_core::{engine::Engine, model::Job};
+use kiri_ytb_core::{engine::Engine, model::Job};
 use std::{
     sync::Mutex,
     time::{Duration, Instant},
@@ -224,7 +224,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kiri_core::model::{JobOptions, JobSource, JobState, Preset};
+    use kiri_ytb_core::model::{JobOptions, JobSource, JobState, Preset};
 
     fn job(state: JobState, progress: f32) -> Job {
         Job {

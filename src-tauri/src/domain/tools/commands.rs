@@ -3,7 +3,7 @@
 
 use super::{ToolsState, ToolsStatus, all_installed, check_due, progress_due};
 use crate::{domain::settings, shared::error::AppResult};
-use kiri_core::{
+use kiri_ytb_core::{
     engine::{Engine, now_ms},
     model::Tools,
     tools::{self, ALL_TOOLS, Release, ToolName},

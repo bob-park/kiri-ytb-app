@@ -14,15 +14,15 @@ const manifest = (name) =>
 
 const LOCK = [
   "version = 4",
-  ...["kiri-app", "kiri-core", "kiri-cli", "unrelated"].map((n) => `[[package]]\nname = "${n}"\nversion = "0.3.1"\n`),
+  ...["kiri-ytb-app", "kiri-ytb-core", "kiri-ytb-cli", "unrelated"].map((n) => `[[package]]\nname = "${n}"\nversion = "0.3.1"\n`),
 ].join("\n\n");
 
 const FIXTURES = {
   "package.json": `{\n  "name": "kiri",\n  "version": "0.3.1",\n  "devDependencies": {\n    "x": "1.0.0"\n  }\n}\n`,
   "src-tauri/tauri.conf.json": `{\n  "productName": "kiri",\n  "version": "0.3.1"\n}\n`,
-  "src-tauri/Cargo.toml": manifest("kiri-app"),
-  "crates/kiri-core/Cargo.toml": manifest("kiri-core"),
-  "crates/kiri-cli/Cargo.toml": manifest("kiri-cli"),
+  "src-tauri/Cargo.toml": manifest("kiri-ytb-app"),
+  "crates/kiri-ytb-core/Cargo.toml": manifest("kiri-ytb-core"),
+  "crates/kiri-ytb-cli/Cargo.toml": manifest("kiri-ytb-cli"),
   "Cargo.lock": LOCK,
 };
 
@@ -49,12 +49,12 @@ void test("patch bumps every file and every workspace crate", () => {
   assert.match(read(dir, "package.json"), /"version": "0\.3\.2"/);
   assert.match(read(dir, "package.json"), /"x": "1\.0\.0"/);
   assert.match(read(dir, "src-tauri/tauri.conf.json"), /"version": "0\.3\.2"/);
-  for (const path of ["src-tauri/Cargo.toml", "crates/kiri-core/Cargo.toml", "crates/kiri-cli/Cargo.toml"]) {
+  for (const path of ["src-tauri/Cargo.toml", "crates/kiri-ytb-core/Cargo.toml", "crates/kiri-ytb-cli/Cargo.toml"]) {
     assert.match(read(dir, path), /^version = "0\.3\.2"$/m, path);
     assert.match(read(dir, path), /serde = \{ version = "1" \}/, path);
   }
   const lock = read(dir, "Cargo.lock");
-  for (const name of ["kiri-app", "kiri-core", "kiri-cli"]) {
+  for (const name of ["kiri-ytb-app", "kiri-ytb-core", "kiri-ytb-cli"]) {
     assert.equal(lockVersion(lock, name), "0.3.2", name);
   }
   assert.equal(lockVersion(lock, "unrelated"), "0.3.1");
@@ -66,11 +66,11 @@ void test("minor and major reset the lower parts", () => {
   assert.match(read(dir, "src-tauri/tauri.conf.json"), /"version": "0\.4\.0"/);
   run(dir, "major");
   assert.match(read(dir, "src-tauri/tauri.conf.json"), /"version": "1\.0\.0"/);
-  assert.equal(lockVersion(read(dir, "Cargo.lock"), "kiri-cli"), "1.0.0");
+  assert.equal(lockVersion(read(dir, "Cargo.lock"), "kiri-ytb-cli"), "1.0.0");
 });
 
 void test("a crate missing from Cargo.lock fails and restores every file", () => {
-  const lock = LOCK.replace('name = "kiri-cli"', 'name = "other"');
+  const lock = LOCK.replace('name = "kiri-ytb-cli"', 'name = "other"');
   const dir = setup({ "Cargo.lock": lock });
   assert.throws(() => run(dir, "patch"));
   for (const [path, body] of Object.entries({ ...FIXTURES, "Cargo.lock": lock })) {

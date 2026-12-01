@@ -11,21 +11,21 @@ related:
 
 # Directory Structure
 
-> Workspace: `crates/kiri-core` (engine), `crates/kiri-cli` (CLI), `src-tauri` (app). Frontend: `src/{app,domain/<name>/{apis,queries,components,store},shared,utils}`. App Rust: `src-tauri/src/{lib.rs,app,domain/<name>/{mod,model,repository,commands}.rs,shared}`. A domain has the **same name** on both sides.
+> Workspace: `crates/kiri-ytb-core` (engine), `crates/kiri-ytb-cli` (CLI), `src-tauri` (app). Frontend: `src/{app,domain/<name>/{apis,queries,components,store},shared,utils}`. App Rust: `src-tauri/src/{lib.rs,app,domain/<name>/{mod,model,repository,commands}.rs,shared}`. A domain has the **same name** on both sides.
 
 ## Tree
 
 ```text
-Cargo.toml                    # workspace: crates/kiri-core, crates/kiri-cli, src-tauri (one Cargo.lock, one target/)
+Cargo.toml                    # workspace: crates/kiri-ytb-core, crates/kiri-ytb-cli, src-tauri (one Cargo.lock, one target/)
 crates/
-├── kiri-core/src/            # Tauri-free engine shared by app and CLI
+├── kiri-ytb-core/src/            # Tauri-free engine shared by app and CLI
 │   ├── engine.rs  queue.rs   # Engine (queue, concurrency, cancellation) · QueueState + QueueStore trait
 │   ├── pipeline.rs  runner.rs# one job: download → encode → move · child processes
 │   ├── ytdlp.rs  ffmpeg.rs   # args + output parsers
 │   ├── tools.rs  files.rs    # yt-dlp/Deno installer · output files and .kiripart packages
 │   ├── ipc.rs  model.rs      # CLI socket protocol · Job model (the frontend/CLI contract)
 │   └── testutil.rs           # test-only fake tools
-└── kiri-cli/
+└── kiri-ytb-cli/
     ├── src/main.rs           # `kiri` binary (clap)
     └── tests/cli.rs          # CLI against a fake socket
 
@@ -72,7 +72,7 @@ Do it in this order. Create all four frontend sub-folders even if some stay empt
 
 **Rust**
 
-1. If the logic is engine work the CLI also needs (downloading, converting, the queue), put it in `kiri-core` and expose it through `Engine`. Otherwise continue in `src-tauri`.
+1. If the logic is engine work the CLI also needs (downloading, converting, the queue), put it in `kiri-ytb-core` and expose it through `Engine`. Otherwise continue in `src-tauri`.
 2. `src-tauri/src/domain/<name>/model.rs` — types (`serde`), parsing/validation helpers.
 3. If it needs tables: `shared/migrations/000N_<name>.sql`, appended to `MIGRATIONS` ([sqlite-migrations](./conventions/sqlite-migrations.md)).
 4. `repository.rs` — SQL only, takes `&Connection`.
@@ -94,4 +94,4 @@ Do it in this order. Create all four frontend sub-folders even if some stay empt
 - `utils/` holds pure functions only; anything touching React, the DOM or IPC goes elsewhere.
 - Screen-only sub-components go in a `_components/` folder next to the screen (`src/app/settings/_components/`). Do not import another screen's `_components/` — promote to `shared/components/` instead.
 - Rust: anything that is not a business domain (windows, menus, tray, updates, OS integration, the IPC server) goes in `app/`, not `domain/`.
-- Rust: nothing in `kiri-core` may depend on Tauri or SQLite; storage reaches it through a trait (`QueueStore`).
+- Rust: nothing in `kiri-ytb-core` may depend on Tauri or SQLite; storage reaches it through a trait (`QueueStore`).

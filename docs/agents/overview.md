@@ -15,8 +15,8 @@ related:
 ## What it is
 
 - **The app** (`src-tauri` + `src/`): a `main` window (queue, options sheet) and a `settings` window (General / Download / CLI / Updates), a menu-bar tray, auto-update from GitHub Releases.
-- **The engine** (`crates/kiri-core`): Tauri-free queue, download pipeline (yt-dlp → ffmpeg → move), tool installer (yt-dlp, FFmpeg, Deno; missing ones installed at startup, updates manual), CLI socket protocol.
-- **The CLI** (`crates/kiri-cli`, binary `kiri`): bundled as a sidecar and linked to `/usr/local/bin/kiri` from Settings → CLI. It talks to the running app over a Unix socket.
+- **The engine** (`crates/kiri-ytb-core`): Tauri-free queue, download pipeline (yt-dlp → ffmpeg → move), tool installer (yt-dlp, FFmpeg, Deno; missing ones installed at startup, updates manual), CLI socket protocol.
+- **The CLI** (`crates/kiri-ytb-cli`, binary `kiri`): bundled as a sidecar and linked to `/usr/local/bin/kiri` from Settings → CLI. It talks to the running app over a Unix socket.
 - **Storage:** one SQLite file, `kiri.db`, for settings and the queue.
 
 ## What it is not
@@ -32,6 +32,6 @@ related:
 | ----- | ----- |
 | Product name / window title | `kiri` |
 | Bundle identifier | `org.bobpark.kiri` |
-| Cargo packages | `kiri-app` (lib `kiri_lib`, in `src-tauri`), `kiri-core`, `kiri-cli` (binary `kiri`) |
+| Cargo packages | `kiri-ytb-app` (lib `kiri_ytb_lib`, in `src-tauri`), `kiri-ytb-core`, `kiri-ytb-cli` (binary `kiri`) |
 | npm package | `kiri` |
 | Repository | `bob-park/kiri-app` |

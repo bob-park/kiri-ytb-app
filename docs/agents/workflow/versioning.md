@@ -13,7 +13,7 @@ related:
 
 ## Files carrying the version
 
-`src-tauri/tauri.conf.json` (source of truth) · `package.json` · `src-tauri/Cargo.toml` (`kiri-app`) · `crates/kiri-core/Cargo.toml` · `crates/kiri-cli/Cargo.toml` · the workspace `Cargo.lock` (entries for the three crates).
+`src-tauri/tauri.conf.json` (source of truth) · `package.json` · `src-tauri/Cargo.toml` (`kiri-ytb-app`) · `crates/kiri-ytb-core/Cargo.toml` · `crates/kiri-ytb-cli/Cargo.toml` · the workspace `Cargo.lock` (entries for the three crates).
 
 All three crates share the app version, so `kiri --version` matches the app.
 

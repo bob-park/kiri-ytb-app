@@ -18,7 +18,7 @@ kiri는 **Apple Silicon Mac 전용**이다. 빌드와 릴리스는 개인 장비
 
 ```bash
 git clone git@github.com:bob-park/kiri-app.git
-cd kiri-app
+cd kiri-ytb-app
 mise install                                  # Node 26, Yarn 4.18.1
 export GITHUB_NPM_AUTH_TOKEN=<GitHub PAT>     # read:packages 권한 — @bob-park/* (ESLint/Prettier 설정) 설치용
 yarn install
@@ -27,7 +27,7 @@ yarn sidecars                                 # kiri CLI 를 src-tauri/binaries/
 
 - `@bob-park/*` 패키지는 GitHub Packages에서 받는다(`.yarnrc.yml`의 `npmScopes`). 토큰이 없으면 `yarn install`이 실패한다. 셸 프로필에 `export`해 두면 편하다.
 - 전역 Yarn 1.x로 실행하면 `yarn.lock`이 Yarn 1 형식으로 통째로 바뀐다. `yarn --version`이 4.18.1인지 확인한다.
-- `yarn sidecars`는 `kiri` CLI 릴리스 빌드를 `src-tauri/binaries/`(git에 넣지 않음)에 준비한다. `scripts/build-cli.sh`가 만들어 `kiri-cli-aarch64-apple-darwin`으로 복사한다.
+- `yarn sidecars`는 `kiri` CLI 릴리스 빌드를 `src-tauri/binaries/`(git에 넣지 않음)에 준비한다. `scripts/build-cli.sh`가 만들어 `kiri-ytb-cli-aarch64-apple-darwin`으로 복사한다.
 - yt-dlp, FFmpeg(ffmpeg/ffprobe), Deno는 번들에 넣지 않는다. 앱이 처음 실행될 때 `<app data>/bin/`에 받고(SHA256 확인), 업데이트는 설정 → 업데이트에서 사용자가 직접 한다.
 - **새로 clone 했다면 `cargo build`, `cargo test`, `yarn tauri dev`보다 먼저 `yarn sidecars`를 실행한다.** Tauri가 빌드할 때 `externalBin` 파일이 있는지 검사하므로, 없으면 빌드가 실패한다.
 
@@ -53,7 +53,7 @@ yarn tauri dev
 ## 테스트와 검사
 
 ```bash
-cargo test --workspace   # Rust: kiri-core(엔진·파이프라인·파서·IPC), kiri-cli, 앱(DB·마이그레이션·도메인·에러 직렬화)
+cargo test --workspace   # Rust: kiri-ytb-core(엔진·파이프라인·파서·IPC), kiri-ytb-cli, 앱(DB·마이그레이션·도메인·에러 직렬화)
 yarn test                # 프론트 순수 로직(src/**/*.test.ts) + 스크립트(scripts/*.test.mjs), node:test
 yarn typecheck           # TypeScript 타입 검사 (ko 사전 키 누락도 여기서 잡힌다)
 yarn lint                # ESLint + Prettier (@bob-park 설정)
@@ -122,10 +122,10 @@ security add-generic-password -a "$USER" -s tauri-updater-kiri-pw -w '<키 암�
 프론트(`src/domain/<name>`)와 Rust(`src-tauri/src/domain/<name>`)는 **같은 도메인 이름으로 짝을 이룬다.**
 
 ```
-Cargo.toml                    # 워크스페이스: crates/kiri-core, crates/kiri-cli, src-tauri
-crates/kiri-core/             # Tauri 비의존 엔진: 작업 모델, 큐(Engine, QueueStore), 다운로드 파이프라인,
+Cargo.toml                    # 워크스페이스: crates/kiri-ytb-core, crates/kiri-ytb-cli, src-tauri
+crates/kiri-ytb-core/             # Tauri 비의존 엔진: 작업 모델, 큐(Engine, QueueStore), 다운로드 파이프라인,
                               # yt-dlp/ffmpeg 인자·파서, 프로세스 실행, yt-dlp·FFmpeg·Deno 설치, CLI 소켓 프로토콜
-crates/kiri-cli/              # `kiri` CLI. 실행 중인 앱과 Unix 소켓으로 통신
+crates/kiri-ytb-cli/              # `kiri` CLI. 실행 중인 앱과 Unix 소켓으로 통신
 src/                          # React (Vite SPA). 창 라벨(main/settings)로 화면을 고른다
 ├─ app/                       # main.tsx(진입점), App.tsx(메인 창), globals.css(색·토큰은 여기에만), settings/(설정 창)
 ├─ domain/<name>/             # settings, queue, tools, updater, cli — apis · queries · components · store

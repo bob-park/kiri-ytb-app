@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Agent-agnostic guide for **kiri** (`org.bobpark.kiri`), a macOS (Apple Silicon) YouTube downloader built with Tauri 2 (Rust + React): a Cargo workspace with a Tauri-free engine (`crates/kiri-core`), a `kiri` CLI (`crates/kiri-cli`) and the app (`src-tauri` + `src/`). Detailed rules are split into topic files under [`docs/agents/`](docs/agents/), so an agent loads only what a task needs.
+Agent-agnostic guide for **kiri** (`org.bobpark.kiri`), a macOS (Apple Silicon) YouTube downloader built with Tauri 2 (Rust + React): a Cargo workspace with a Tauri-free engine (`crates/kiri-ytb-core`), a `kiri` CLI (`crates/kiri-ytb-cli`) and the app (`src-tauri` + `src/`). Detailed rules are split into topic files under [`docs/agents/`](docs/agents/), so an agent loads only what a task needs.
 
 Each topic doc opens with YAML frontmatter (`title`, `scope`, `applies_to`, `related`) and a one-line TL;DR blockquote. Skimming the first few lines tells you whether it applies.
 
@@ -26,7 +26,7 @@ Find the matching entry in the Map or in "How to use", open that doc, and check 
 - [Design](docs/agents/design.md): Aurora Glass ([`docs/design/aurora-glass.md`](docs/design/aurora-glass.md)), tokens only in `globals.css`, motion rules, settings building blocks, light/dark + ko/en check
 
 ### Rust Conventions
-- [Rust Modules & Layering](docs/agents/conventions/rust-modules.md): crate and module dependency direction, no `tauri` in `kiri-core`/domain core/shared, file roles
+- [Rust Modules & Layering](docs/agents/conventions/rust-modules.md): crate and module dependency direction, no `tauri` in `kiri-ytb-core`/domain core/shared, file roles
 - [Tauri Commands & Events](docs/agents/conventions/tauri-commands.md): thin commands, `call()` wrappers, event names, capabilities
 - [SQLite Migrations](docs/agents/conventions/sqlite-migrations.md): one file per version, never edit shipped migrations
 - [Error Handling](docs/agents/conventions/error-handling.md): `AppError` → `{ code, message }`, frontend handling

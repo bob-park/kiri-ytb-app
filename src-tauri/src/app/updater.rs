@@ -1,7 +1,7 @@
 //! Checks GitHub Releases `latest.json` for a new version, downloads and installs it.
 //! The app keeps running in the menu bar with no window, so the periodic check runs in Rust.
 use crate::app::{quit, state::AppState, tray};
-use kiri_core::{engine::Engine, model::Job};
+use kiri_ytb_core::{engine::Engine, model::Job};
 use serde::Serialize;
 use std::{
     sync::{
@@ -312,7 +312,7 @@ pub fn retry_update_download(app: AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kiri_core::model::{JobOptions, JobSource, JobState, Preset};
+    use kiri_ytb_core::model::{JobOptions, JobSource, JobState, Preset};
 
     fn job(state: JobState) -> Job {
         Job {
