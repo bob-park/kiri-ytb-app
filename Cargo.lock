@@ -2314,7 +2314,7 @@ dependencies = [
 
 [[package]]
 name = "kiri-ytb-app"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "kiri-ytb-core",
  "log",
@@ -2337,7 +2337,7 @@ dependencies = [
 
 [[package]]
 name = "kiri-ytb-cli"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "clap",
  "kiri-ytb-core",
@@ -2348,7 +2348,7 @@ dependencies = [
 
 [[package]]
 name = "kiri-ytb-core"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "libc",
  "log",
