@@ -1,5 +1,5 @@
 //! CLI socket server. A failure leaves the app running and is shown in the CLI tab.
-use kiri_core::{engine::Engine, ipc};
+use kiri_ytb_core::{engine::Engine, ipc};
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager};
 

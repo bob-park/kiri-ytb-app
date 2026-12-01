@@ -14,13 +14,13 @@
 - 새 기능과 리팩토링은 `superpowers:brainstorming` → `superpowers:writing-plans` → `superpowers:executing-plans` 순서로 진행한다.
 - 디버깅: `superpowers:systematic-debugging`
 - 완료 직전 검증: `superpowers:verification-before-completion`
-  - `cargo test --workspace`, `yarn test`, `yarn typecheck`, `yarn lint`를 모두 통과해야 한다.
+  - `cargo test --workspace`, `cargo fmt --all --check`, `yarn test`, `yarn typecheck`, `yarn lint`를 모두 통과해야 한다.
 - 라이브러리 API(Tauri, React Query, daisyUI 등)는 기억에 의존하지 않고 최신 문서를 확인한다.
 
 ### UI 작업
 
 - UI를 만들거나 바꾸기 전에 반드시 `docs/design/`과 [design](docs/agents/design.md)을 먼저 읽는다.
-- 화면을 바꾸면 `yarn tauri dev`로 띄워서 직접 본다. 라이트/다크 두 테마와 한국어/English 두 언어를 모두 확인한다.
+- 화면을 바꾸면 `yarn dotenv -e .env.development.local -- yarn tauri dev`로 띄워서 직접 본다. 라이트/다크 두 테마와 한국어/English 두 언어를 모두 확인한다.
 
 ### Language
 

@@ -5,13 +5,13 @@ import SettingSection from '@/shared/components/settings/SettingSection';
 import useI18n from '@/shared/hooks/useI18n';
 
 // Command syntax, not prose: the same in every language.
-const USAGE = `kiri status            # running jobs
-kiri list              # whole queue
-kiri add <url> [--quality 1080p] [--format mp4-h264] [--subs ko,en]
-kiri stop <id>
-kiri remove <id>
-kiri transcode <file> --format mp4-hevc [--quality 720p] [--output <dir>]
-kiri list --json       # machine-readable`;
+const USAGE = `kiri-ytb status            # running jobs
+kiri-ytb list              # whole queue
+kiri-ytb add <url> [--quality 1080p] [--format mp4-h264] [--subs ko,en]
+kiri-ytb stop <id>
+kiri-ytb remove <id>
+kiri-ytb transcode <file> --format mp4-hevc [--quality 720p] [--output <dir>]
+kiri-ytb list --json       # machine-readable`;
 
 export default function CliTab() {
   // hooks

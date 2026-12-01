@@ -275,7 +275,7 @@ export default function App() {
       </div>
       <header className="relative flex h-[46px] shrink-0 items-center gap-1.5 px-4">
         <span className="text-[17px] font-extrabold tracking-[-0.5px]">
-          kiri<span className="text-primary">.</span>
+          kiri-ytb<span className="text-primary">.</span>
         </span>
         <span className="flex-1" />
         {jobs.some((j) => j.state.kind === 'completed') && (

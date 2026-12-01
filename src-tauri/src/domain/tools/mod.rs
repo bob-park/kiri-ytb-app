@@ -3,7 +3,7 @@
 
 pub mod commands;
 
-use kiri_core::{
+use kiri_ytb_core::{
     model::Tools,
     tools::{self, ALL_TOOLS, Progress, Release, ToolName},
 };

@@ -1,6 +1,6 @@
-//! kiri CLI: inspects and controls the queue of the running kiri app.
+//! kiri-ytb CLI: inspects and controls the queue of the running kiri-ytb app.
 use clap::{Parser, Subcommand};
-use kiri_core::{
+use kiri_ytb_core::{
     ipc::{self, ClientError, Request, Response},
     model::{Job, JobState},
 };
@@ -10,10 +10,14 @@ use std::{
     time::Duration,
 };
 
-const BUNDLE_ID: &str = "org.bobpark.kiri";
+const BUNDLE_ID: &str = "org.bobpark.kiri-ytb";
 
 #[derive(Parser, Debug)]
-#[command(name = "kiri", version, about = "Control the kiri YouTube downloader")]
+#[command(
+    name = "kiri-ytb",
+    version,
+    about = "Control the kiri-ytb YouTube downloader"
+)]
 struct Cli {
     /// Print the raw JSON response
     #[arg(long, global = true)]
@@ -214,11 +218,11 @@ async fn run(cli: Cli) -> ExitCode {
     match result {
         Ok(resp) => print_response(&resp, cli.json),
         Err(ClientError::NotRunning) => {
-            eprintln!("kiri app is not running");
+            eprintln!("kiri-ytb app is not running");
             ExitCode::from(2)
         }
         Err(ClientError::Io(e)) => {
-            eprintln!("cannot talk to kiri app: {e}");
+            eprintln!("cannot talk to kiri-ytb app: {e}");
             ExitCode::from(2)
         }
     }
@@ -236,7 +240,7 @@ fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kiri_core::model::{JobOptions, JobSource, Preset};
+    use kiri_ytb_core::model::{JobOptions, JobSource, Preset};
 
     fn job(id: u64, state: JobState, progress: f32) -> Job {
         Job {
@@ -293,7 +297,7 @@ mod tests {
     #[test]
     fn parses_add_args() {
         let cli = Cli::try_parse_from([
-            "kiri",
+            "kiri-ytb",
             "add",
             "https://youtu.be/x",
             "--quality",
@@ -323,7 +327,7 @@ mod tests {
         let src = d.path().join("내 영상 01.mkv");
         std::fs::write(&src, "x").unwrap();
         let cli = Cli::try_parse_from([
-            "kiri",
+            "kiri-ytb",
             "transcode",
             src.to_str().unwrap(),
             "--format",
@@ -345,10 +349,10 @@ mod tests {
             }
         );
         // --format is required
-        assert!(Cli::try_parse_from(["kiri", "transcode", "a.mkv"]).is_err());
+        assert!(Cli::try_parse_from(["kiri-ytb", "transcode", "a.mkv"]).is_err());
         // a missing source is rejected before reaching the app
-        let cli =
-            Cli::try_parse_from(["kiri", "transcode", "/nope/x.mkv", "--format", "mp3"]).unwrap();
+        let cli = Cli::try_parse_from(["kiri-ytb", "transcode", "/nope/x.mkv", "--format", "mp3"])
+            .unwrap();
         assert_eq!(
             cli.cmd.into_request().unwrap_err(),
             "source not found: /nope/x.mkv"

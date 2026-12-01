@@ -18,11 +18,11 @@ related:
 | Desktop shell | Tauri 2 (`tray-icon`, `image-png`) | `src-tauri/Cargo.toml` |
 | Tauri plugins | single-instance, log, opener, dialog, clipboard-manager, updater | `src-tauri/Cargo.toml`, `package.json` (JS halves) |
 | DB | SQLite via `rusqlite` (`bundled`) | `src-tauri/Cargo.toml` |
-| Errors | `thiserror` | `src-tauri/Cargo.toml`, `crates/kiri-core/Cargo.toml` |
+| Errors | `thiserror` | `src-tauri/Cargo.toml`, `crates/kiri-ytb-core/Cargo.toml` |
 | OS locale | `sys-locale` (native tray/menu labels) | `src-tauri/Cargo.toml` |
-| Engine | `tokio` (process, net, time), `reqwest` (rustls), `sha2` | `crates/kiri-core/Cargo.toml` |
-| CLI | `clap` 4 (derive) | `crates/kiri-cli/Cargo.toml` |
-| External tools | yt-dlp, FFmpeg (ffmpeg + ffprobe) and Deno, downloaded at runtime into the app data dir | `crates/kiri-core/src/tools.rs` |
+| Engine | `tokio` (process, net, time), `reqwest` (rustls), `sha2` | `crates/kiri-ytb-core/Cargo.toml` |
+| CLI | `clap` 4 (derive) | `crates/kiri-ytb-cli/Cargo.toml` |
+| External tools | yt-dlp, FFmpeg (ffmpeg + ffprobe) and Deno, downloaded at runtime into the app data dir | `crates/kiri-ytb-core/src/tools.rs` |
 | UI | React 19, TypeScript 6, Vite 8 | `package.json` |
 | Styling | Tailwind CSS 4 (`@tailwindcss/vite`) + daisyUI 5, `classnames`, Pretendard (`pretendard` npm package) | `package.json` |
 | Server state | `@tanstack/react-query` 5 (+ devtools in dev) | `package.json` |

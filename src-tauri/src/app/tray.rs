@@ -7,7 +7,7 @@ use crate::{
     },
     domain::settings::Settings,
 };
-use kiri_core::{engine::Engine, model::Job};
+use kiri_ytb_core::{engine::Engine, model::Job};
 use std::{
     sync::Mutex,
     time::{Duration, Instant},
@@ -190,7 +190,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
             "../../icons/tray-template.png"
         ))?)
         .icon_as_template(true)
-        .tooltip("kiri")
+        .tooltip("kiri-ytb")
         .menu(&menu)
         .show_menu_on_left_click(false) // left click is for double-click, the menu is on right click
         .on_tray_icon_event(move |tray, event| {
@@ -224,7 +224,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kiri_core::model::{JobOptions, JobSource, JobState, Preset};
+    use kiri_ytb_core::model::{JobOptions, JobSource, JobState, Preset};
 
     fn job(state: JobState, progress: f32) -> Job {
         Job {

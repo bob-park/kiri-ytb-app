@@ -2,7 +2,7 @@
 
 use super::Settings;
 use crate::{app::state::AppState, shared::error::AppResult};
-use kiri_core::engine::Engine;
+use kiri_ytb_core::engine::Engine;
 use serde_json::Value;
 use tauri::{AppHandle, Emitter, Manager, State};
 

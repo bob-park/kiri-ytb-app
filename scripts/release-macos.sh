@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds kiri for Apple Silicon, signs it with Developer ID and notarizes both the .app and
+# Builds kiri-ytb for Apple Silicon, signs it with Developer ID and notarizes both the .app and
 # the .dmg, then uploads the dmg, the updater bundle and its .sig to a draft release.
 # latest.json is assembled afterwards by scripts/latest-json.mjs. `--build-only` stops after
 # notarizing and uploads nothing.
@@ -27,7 +27,7 @@ APPLE_API_KEY_PATH="$HOME/.config/apple/AuthKey_${APPLE_API_KEY}.p8"
 [ -f "$APPLE_API_KEY_PATH" ] || { echo "missing $APPLE_API_KEY_PATH" >&2; exit 1; }
 export APPLE_API_KEY APPLE_API_ISSUER APPLE_API_KEY_PATH
 
-REPO="bob-park/kiri-app"
+REPO="bob-park/kiri-ytb-app"
 VERSION=$(node -p 'require("./src-tauri/tauri.conf.json").version')
 TAG="v$VERSION"
 
@@ -42,12 +42,12 @@ if ! $build_only; then
   fi
 fi
 
-yarn sidecars # kiri-cli: externalBin must exist before bundling
+yarn sidecars # kiri-ytb-cli: externalBin must exist before bundling
 yarn tauri build --bundles app,dmg
 
 bundle="target/release/bundle"
 # Exact names: old versions' bundles stay in target/ after a version bump.
-dmg="$bundle/dmg/kiri_${VERSION}_aarch64.dmg"
+dmg="$bundle/dmg/kiri-ytb_${VERSION}_aarch64.dmg"
 [ -f "$dmg" ] || { echo "missing $dmg" >&2; exit 1; }
 
 # Tauri notarizes only the .app; notarize and staple the dmg too so Gatekeeper accepts it.
@@ -62,14 +62,14 @@ if $build_only; then
 fi
 
 gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 \
-  || gh release create "$TAG" -R "$REPO" --target master --draft --title "kiri $TAG" --notes "kiri $TAG"
+  || gh release create "$TAG" -R "$REPO" --target master --draft --title "kiri-ytb $TAG" --notes "kiri-ytb $TAG"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-# The updater bundle is always named kiri.app.tar.gz; version it for the release.
-tarball="$work/kiri_${VERSION}_aarch64.app.tar.gz"
-cp "$bundle/macos/kiri.app.tar.gz" "$tarball"
-cp "$bundle/macos/kiri.app.tar.gz.sig" "$tarball.sig"
+# The updater bundle is always named kiri-ytb.app.tar.gz; version it for the release.
+tarball="$work/kiri-ytb_${VERSION}_aarch64.app.tar.gz"
+cp "$bundle/macos/kiri-ytb.app.tar.gz" "$tarball"
+cp "$bundle/macos/kiri-ytb.app.tar.gz.sig" "$tarball.sig"
 
 gh release upload "$TAG" -R "$REPO" --clobber "$dmg" "$tarball" "$tarball.sig"
 echo "Draft $TAG updated with the macOS build."

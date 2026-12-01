@@ -31,7 +31,7 @@ pub fn patch_and_notify(app: &AppHandle, patch: &Value) -> AppResult<Settings> {
 ```
 
 - **Naming:** snake_case `verb_noun` (`get_settings`, `add_job`, `check_update`), unique across the whole app.
-- **Logic:** none in the command. Validate and apply rules in the domain's `mod.rs` (unit-tested) or in `kiri_core::engine`.
+- **Logic:** none in the command. Validate and apply rules in the domain's `mod.rs` (unit-tested) or in `kiri_ytb_core::engine`.
 - **Inputs:** take raw input (`Value`, `String`, primitives, serde DTOs like `NewJob`) and let the domain parse it. A bad value becomes `AppError::InvalidInput`. Never trust the webview.
 - **Lock scope:** keep the `MutexGuard` inside one expression. Don't hold the DB lock across `await` or while calling code that locks again (`tray::relabel` reads settings).
 - **Engine callbacks:** `queue::commands::on_change` runs inside the engine's change listener. Never call an `Engine` mutator from it (deadlock); only emit and relabel.
@@ -50,7 +50,7 @@ export async function patchSettings(patch: SettingsPatch) {
 
 - `call()` (`src/shared/api/call.ts`) is the **only** place that calls `invoke`. It rejects with `AppError`.
 - Argument keys are camelCase in TS; Tauri maps them to snake_case Rust params (`installUpdate(afterQueue)` → `after_queue`).
-- DTO types in `apis/<name>.dto.ts` mirror the Rust `serde` output exactly (`rename_all`, tagged enums). The job model's serde form (`kiri_core::model`) is shared with the CLI's `--json` output.
+- DTO types in `apis/<name>.dto.ts` mirror the Rust `serde` output exactly (`rename_all`, tagged enums). The job model's serde form (`kiri_ytb_core::model`) is shared with the CLI's `--json` output.
 
 ## Events
 

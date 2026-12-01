@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Agent-agnostic guide for **kiri** (`org.bobpark.kiri`), a macOS (Apple Silicon) YouTube downloader built with Tauri 2 (Rust + React): a Cargo workspace with a Tauri-free engine (`crates/kiri-core`), a `kiri` CLI (`crates/kiri-cli`) and the app (`src-tauri` + `src/`). Detailed rules are split into topic files under [`docs/agents/`](docs/agents/), so an agent loads only what a task needs.
+Agent-agnostic guide for **kiri-ytb** (`org.bobpark.kiri-ytb`), a macOS (Apple Silicon) YouTube downloader built with Tauri 2 (Rust + React): a Cargo workspace with a Tauri-free engine (`crates/kiri-ytb-core`), a `kiri-ytb` CLI (`crates/kiri-ytb-cli`) and the app (`src-tauri` + `src/`). Detailed rules are split into topic files under [`docs/agents/`](docs/agents/), so an agent loads only what a task needs.
 
 Each topic doc opens with YAML frontmatter (`title`, `scope`, `applies_to`, `related`) and a one-line TL;DR blockquote. Skimming the first few lines tells you whether it applies.
 
@@ -11,11 +11,25 @@ Find the matching entry in the Map or in "How to use", open that doc, and check 
 - **Design/UI work:** before building or changing any UI (screens, components, styles, tokens), read [`docs/design/`](docs/design/) and [design](docs/agents/design.md) first.
 - **UI mockups:** for any design or UI work, show at least 3 mockup options in the `superpowers` visual companion before implementing. Always use the `ui-ux-pro-max` skill to create them.
 - **Node/Yarn versions:** use the versions pinned in [`.mise.toml`](.mise.toml) (Node 26, Yarn 4.18.1). Run `mise install` once, then run every `node`/`yarn` command through mise (activated shell or `mise exec --`). Don't use a global Node or Yarn 1; it rewrites `yarn.lock`.
+- **Dev run:** start the app for development with the command below, not a bare `yarn tauri dev`, so `.env.development.local` is loaded.
+
+  ```bash
+  yarn dotenv -e .env.development.local -- yarn tauri dev
+  ```
+
+## Before finishing a branch
+
+In the `superpowers` workflow, after every task is done and the whole-branch code review is finished, do this **before** `finishing-a-development-branch`:
+
+1. List the UI files this branch changed: `git diff master...HEAD --name-only`. UI files are `src/**/*.{tsx,css}` and `src/shared/i18n/{en,ko}.ts`.
+2. If any UI file changed, run the `better-interface` skill from `jakubkrehel/skills` (it covers the other `better-*` skills in one ranked report), scoped to the screens and components this branch changed. Don't review screens the branch didn't touch. If the skill isn't installed, stop and tell the user; don't skip the step.
+3. Treat `HIGH` findings like Critical/Important code-review findings: fix them, then rerun the five checks in [testing](docs/agents/testing.md) and recheck light/dark and ko/en. Report the rest as a list; don't fix them.
+4. Never make a design change the plan doesn't contain without asking first. This includes a `HIGH` fix that changes how the UI looks (tokens, colors, layout, copy).
 
 ## Map
 
 ### Foundations
-- [Project Overview](docs/agents/overview.md): what kiri is and isn't, platform, names and identifiers
+- [Project Overview](docs/agents/overview.md): what kiri-ytb is and isn't, platform, names and identifiers
 - [Tech Stack](docs/agents/tech-stack.md): libraries and tools, where versions are pinned
 
 ### Architecture & Structure
@@ -26,7 +40,7 @@ Find the matching entry in the Map or in "How to use", open that doc, and check 
 - [Design](docs/agents/design.md): Aurora Glass ([`docs/design/aurora-glass.md`](docs/design/aurora-glass.md)), tokens only in `globals.css`, motion rules, settings building blocks, light/dark + ko/en check
 
 ### Rust Conventions
-- [Rust Modules & Layering](docs/agents/conventions/rust-modules.md): crate and module dependency direction, no `tauri` in `kiri-core`/domain core/shared, file roles
+- [Rust Modules & Layering](docs/agents/conventions/rust-modules.md): crate and module dependency direction, no `tauri` in `kiri-ytb-core`/domain core/shared, file roles
 - [Tauri Commands & Events](docs/agents/conventions/tauri-commands.md): thin commands, `call()` wrappers, event names, capabilities
 - [SQLite Migrations](docs/agents/conventions/sqlite-migrations.md): one file per version, never edit shipped migrations
 - [Error Handling](docs/agents/conventions/error-handling.md): `AppError` → `{ code, message }`, frontend handling
@@ -53,7 +67,8 @@ Find the matching entry in the Map or in "How to use", open that doc, and check 
 
 ### Ops
 - [Build & Run](docs/agents/build-run.md): dev, `--no-bundle`, full build, signed build (`scripts/release-macos.sh --build-only`), gotchas
-- [Testing](docs/agents/testing.md): `cargo test --workspace`, `node:test`, typecheck, lint, what to test
+- [Testing](docs/agents/testing.md): `cargo test --workspace`, `cargo fmt`, `node:test`, typecheck, lint, what to test
+- [UI Testing](docs/agents/ui-testing.md): drive the running app with agent-desktop, app name from config (dev vs release), P0 scenarios in `docs/ui-scenarios/`, reports, accessible names
 - [Configuration & Secrets](docs/agents/configuration.md): `tauri.conf.json`, capabilities, where secrets live
 - [Documentation](docs/agents/documentation.md): where docs go, format, languages
 
@@ -70,6 +85,7 @@ Find the matching entry in the Map or in "How to use", open that doc, and check 
 - **Window, menu, tray, or startup change:** [architecture](docs/agents/architecture.md) → [rust-modules](docs/agents/conventions/rust-modules.md)
 - **Download engine, yt-dlp/ffmpeg, or CLI change:** [architecture](docs/agents/architecture.md#workspace) → [rust-modules](docs/agents/conventions/rust-modules.md) → [testing](docs/agents/testing.md)
 - **Running, building, or testing:** [build-run](docs/agents/build-run.md) → [testing](docs/agents/testing.md)
+- **Seeing, driving, or UI-testing the running app:** [ui-testing](docs/agents/ui-testing.md) → [build-run](docs/agents/build-run.md)
 - **Config, permissions, or secrets:** [configuration](docs/agents/configuration.md)
 - **Starting a branch:** [branching](docs/agents/workflow/branching.md)
 - **Writing a commit message:** [commit-messages](docs/agents/workflow/commit-messages.md)
@@ -84,4 +100,4 @@ These conventions apply to **new code and to existing code being substantially m
 
 - Don't refactor pre-existing code that doesn't conform as part of an unrelated change. Track it separately, in a follow-up note in the PR description or in its own `refactor:` PR.
 - Where an example shows a pattern that existing code doesn't follow yet, the example is the target for new code. It is not a directive to backfill.
-- Before calling a change done, run the four checks in [testing](docs/agents/testing.md). For UI changes, also look at the running app in light/dark and ko/en.
+- Before calling a change done, run the five checks in [testing](docs/agents/testing.md). For UI changes, also look at the running app in light/dark and ko/en.

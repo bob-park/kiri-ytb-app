@@ -102,6 +102,6 @@ jobs:
             exit 0
           fi
           NEW_VERSION=$(node -p 'require("./src-tauri/tauri.conf.json").version')
-          git add src-tauri/tauri.conf.json package.json src-tauri/Cargo.toml crates/kiri-core/Cargo.toml crates/kiri-cli/Cargo.toml Cargo.lock
+          git add src-tauri/tauri.conf.json package.json src-tauri/Cargo.toml crates/kiri-ytb-core/Cargo.toml crates/kiri-ytb-cli/Cargo.toml Cargo.lock
           git commit -m "chore: bump version to ${NEW_VERSION} [skip ci]"
           git push origin "$BRANCH"

@@ -144,7 +144,7 @@ pub struct Job {
     pub eta: Option<String>,
     #[serde(default)]
     pub output: Option<PathBuf>,
-    /// The `<save folder>/<title>.kiripart` package holding in-progress files. Chosen on first start.
+    /// The `<save folder>/<title>.kiriytbpart` package holding in-progress files. Chosen on first start.
     #[serde(default)]
     pub work_dir: Option<PathBuf>,
     /// The downloaded original's final path in the save folder, set as soon as the download finishes.

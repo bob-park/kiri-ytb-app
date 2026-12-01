@@ -7,7 +7,7 @@ pub mod repository;
 pub use model::Settings;
 
 use crate::shared::error::{AppError, AppResult};
-use kiri_core::{engine::EngineConfig, model::Preset};
+use kiri_ytb_core::{engine::EngineConfig, model::Preset};
 use rusqlite::Connection;
 use serde_json::Value;
 use std::{
@@ -143,7 +143,7 @@ mod tests {
         );
         assert!(s.general.close_to_tray);
         assert!(
-            s.download.dir.ends_with("/Movies/kiri"),
+            s.download.dir.ends_with("/Movies/kiri-ytb"),
             "{}",
             s.download.dir
         );

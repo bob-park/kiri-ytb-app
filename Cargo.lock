@@ -2313,10 +2313,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "kiri-app"
+name = "kiri-ytb-app"
 version = "0.5.0"
 dependencies = [
- "kiri-core",
+ "kiri-ytb-core",
  "log",
  "rusqlite",
  "serde",
@@ -2336,18 +2336,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "kiri-cli"
+name = "kiri-ytb-cli"
 version = "0.5.0"
 dependencies = [
  "clap",
- "kiri-core",
+ "kiri-ytb-core",
  "serde_json",
  "tempfile",
  "tokio",
 ]
 
 [[package]]
-name = "kiri-core"
+name = "kiri-ytb-core"
 version = "0.5.0"
 dependencies = [
  "libc",

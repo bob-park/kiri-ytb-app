@@ -2,7 +2,7 @@
 
 use super::model::QueueState;
 use crate::shared::error::{AppError, AppResult};
-use kiri_core::queue::QueueStore;
+use kiri_ytb_core::queue::QueueStore;
 use rusqlite::{Connection, OptionalExtension, types::Value};
 use std::{
     io,

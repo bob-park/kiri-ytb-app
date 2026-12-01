@@ -50,7 +50,8 @@ mod tests {
     use crate::shared::error::AppError;
 
     fn user_version(conn: &Connection) -> i64 {
-        conn.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap()
+        conn.query_row("PRAGMA user_version", [], |r| r.get(0))
+            .unwrap()
     }
 
     #[test]
@@ -62,15 +63,22 @@ mod tests {
     #[test]
     fn reopen_does_not_rerun() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("nested/kiri.db");
+        let path = dir.path().join("nested/kiri-ytb.db");
         let conn = open(&path).unwrap();
-        conn.execute("INSERT INTO meta (key, value) VALUES ('next_job_id', '7')", [])
-            .unwrap();
+        conn.execute(
+            "INSERT INTO meta (key, value) VALUES ('next_job_id', '7')",
+            [],
+        )
+        .unwrap();
         drop(conn);
 
         let conn = open(&path).unwrap();
         let v: String = conn
-            .query_row("SELECT value FROM meta WHERE key = 'next_job_id'", [], |r| r.get(0))
+            .query_row(
+                "SELECT value FROM meta WHERE key = 'next_job_id'",
+                [],
+                |r| r.get(0),
+            )
             .unwrap();
         assert_eq!(v, "7");
         assert_eq!(user_version(&conn), MIGRATIONS.len() as i64);
@@ -81,6 +89,12 @@ mod tests {
         let mut conn = Connection::open_in_memory().unwrap();
         conn.pragma_update(None, "user_version", 99).unwrap();
         let err = migrate(&mut conn).unwrap_err();
-        assert!(matches!(err, AppError::SchemaTooNew { found: 99, supported: 1 }));
+        assert!(matches!(
+            err,
+            AppError::SchemaTooNew {
+                found: 99,
+                supported: 1
+            }
+        ));
     }
 }

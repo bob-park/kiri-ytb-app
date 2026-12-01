@@ -1,6 +1,6 @@
 //! `AppError`, the single error type returned to the webview as `{ code, message }`.
 
-use kiri_core::engine::EngineError;
+use kiri_ytb_core::engine::EngineError;
 use serde::ser::{Serialize, SerializeStruct, Serializer};
 
 pub type AppResult<T> = Result<T, AppError>;

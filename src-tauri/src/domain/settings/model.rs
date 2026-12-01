@@ -61,7 +61,7 @@ impl Settings {
 
 fn default_download_dir() -> String {
     let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
-    format!("{home}/Movies/kiri")
+    format!("{home}/Movies/kiri-ytb")
 }
 
 impl Default for Settings {

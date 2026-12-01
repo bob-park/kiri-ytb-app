@@ -10,7 +10,7 @@ related:
 
 # Build & Run
 
-> Run `yarn sidecars` once after cloning (the `kiri` CLI), then `yarn tauri dev` runs the app with hot reload. `yarn tauri build --no-bundle` checks a release compile without signing keys. Releases go through `scripts/release-macos.sh` ([release](./workflow/release.md)).
+> Run `yarn sidecars` once after cloning (the `kiri-ytb` CLI), then `yarn dotenv -e .env.development.local -- yarn tauri dev` runs the app with hot reload. `yarn tauri build --no-bundle` checks a release compile without signing keys. Releases go through `scripts/release-macos.sh` ([release](./workflow/release.md)).
 
 ## Setup
 
@@ -18,7 +18,7 @@ related:
 mise install
 export GITHUB_NPM_AUTH_TOKEN=…   # read:packages, for @bob-park/* lint configs
 mise exec -- yarn install
-mise exec -- yarn sidecars       # src-tauri/binaries/: kiri-cli
+mise exec -- yarn sidecars       # src-tauri/binaries/: kiri-ytb-cli
 ```
 
 - Always use Yarn 4.18.1 (mise). A global Yarn 1 rewrites `yarn.lock`.
@@ -29,7 +29,7 @@ mise exec -- yarn sidecars       # src-tauri/binaries/: kiri-cli
 
 | Command | What it does |
 | ------- | ------------ |
-| `yarn tauri dev` | Vite on :1420 + debug Rust app; frontend hot-reloads, Rust/config changes rebuild and restart |
+| `yarn dotenv -e .env.development.local -- yarn tauri dev` | loads `.env.development.local` (optional, git-ignored; a missing file is fine), then Vite on :1420 + debug Rust app; frontend hot-reloads, Rust/config changes rebuild and restart |
 | `yarn tauri build --no-bundle` | release compile, no `.app`/`.dmg`, no signing key needed |
 | `yarn tauri build --bundles app,dmg` | `.app` + `.dmg` + updater artifacts; needs `TAURI_SIGNING_PRIVATE_KEY` (first `source scripts/load-updater-key-macos.sh`) |
 | `scripts/release-macos.sh --build-only` | Developer ID signed `.app` + `.dmg`, both notarized and stapled with the App Store Connect API key; no upload ([configuration](./configuration.md#secrets)) |
@@ -42,7 +42,7 @@ Build output goes to the workspace `target/` (not `src-tauri/target/`).
 ## Gotchas
 
 - **It's a menu-bar app:** closing the main window doesn't quit (with "close to menu bar" on). Quit from the tray before rerunning `yarn tauri dev`; otherwise single-instance just focuses the old process.
-- **Real user data:** dev builds use the same identifier as the installed app, so `yarn tauri dev` reads and writes `~/Library/Application Support/org.bobpark.kiri/` (`kiri.db`, `bin/`, `kiri.sock`). Back it up before experimenting, or quit the installed app first — only one instance can own the CLI socket.
-- **CLI against dev:** `./target/release/kiri list` (or `target/debug/kiri`). `KIRI_SOCKET` overrides the socket path.
-- **`.kiripart` packages** show as folders under `yarn tauri dev`, because the package type is registered by the bundled `Info.plist`. Build a debug `.app` and register it with `lsregister -f` to check.
+- **Real user data:** dev builds use the same identifier as the installed app, so `yarn tauri dev` reads and writes `~/Library/Application Support/org.bobpark.kiri-ytb/` (`kiri-ytb.db`, `bin/`, `kiri-ytb.sock`). Back it up before experimenting, or quit the installed app first — only one instance can own the CLI socket.
+- **CLI against dev:** `./target/release/kiri-ytb list` (or `target/debug/kiri-ytb`). `KIRI_YTB_SOCKET` overrides the socket path.
+- **`.kiriytbpart` packages** show as folders under `yarn tauri dev`, because the package type is registered by the bundled `Info.plist`. Build a debug `.app` and register it with `lsregister -f` to check.
 - **After adding a JS dependency:** the first dev load may show a transient "Invalid hook call" while Vite re-optimizes deps. It is gone after the automatic reload.

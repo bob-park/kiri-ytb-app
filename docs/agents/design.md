@@ -10,7 +10,7 @@ related:
 
 # Design
 
-> **Read [`docs/design/aurora-glass.md`](../design/aurora-glass.md) before building or changing any UI.** kiri uses "Aurora Glass": glass surfaces over a drifting aurora, kraken brand purple, Pretendard 14px, spring motion that turns off under reduced motion. Colors exist only in `src/app/globals.css`. Check every change in light **and** dark, 한국어 **and** English.
+> **Read [`docs/design/aurora-glass.md`](../design/aurora-glass.md) before building or changing any UI.** kiri-ytb uses "Aurora Glass": glass surfaces over a drifting aurora, kraken brand purple, Pretendard 14px, spring motion that turns off under reduced motion. Colors exist only in `src/app/globals.css`. Check every change in light **and** dark, 한국어 **and** English.
 
 ## Sources of truth
 

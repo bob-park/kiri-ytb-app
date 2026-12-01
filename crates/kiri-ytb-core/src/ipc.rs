@@ -73,13 +73,13 @@ impl From<EngineError> for Response {
 }
 
 pub fn socket_path() -> PathBuf {
-    if let Some(p) = std::env::var_os("KIRI_SOCKET") {
+    if let Some(p) = std::env::var_os("KIRI_YTB_SOCKET") {
         return PathBuf::from(p);
     }
     let home = std::env::var_os("HOME")
         .map(PathBuf::from)
         .unwrap_or_default();
-    home.join("Library/Application Support/org.bobpark.kiri/kiri.sock")
+    home.join("Library/Application Support/org.bobpark.kiri-ytb/kiri-ytb.sock")
 }
 
 /// AddrInUse if another instance answers. A socket file nobody answers on is removed and rebound.
@@ -89,7 +89,7 @@ pub async fn bind(path: &Path) -> io::Result<UnixListener> {
     if UnixStream::connect(path).await.is_ok() {
         return Err(io::Error::new(
             io::ErrorKind::AddrInUse,
-            "another kiri instance owns the socket",
+            "another kiri-ytb instance owns the socket",
         ));
     }
     if let Some(dir) = path.parent() {
@@ -251,7 +251,7 @@ mod tests {
     }
 
     async fn server(dir: &Path) -> PathBuf {
-        let path = dir.join("kiri.sock");
+        let path = dir.join("kiri-ytb.sock");
         let listener = bind(&path).await.unwrap();
         tokio::spawn(serve(listener, idle_engine(dir)));
         path
@@ -391,7 +391,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn bind_replaces_stale_socket_file() {
         let d = tempfile::tempdir().unwrap();
-        let path = d.path().join("kiri.sock");
+        let path = d.path().join("kiri-ytb.sock");
         // Do not bind and drop a listener here: if another test in this process forks
         // meanwhile, the child holds an fd copy (CLOEXEC closes it only at exec) and keeps
         // the closed socket alive briefly, so bind's connect probe sees "another instance".
@@ -411,9 +411,12 @@ mod tests {
     #[test]
     fn socket_path_env_override() {
         // The env is shared with other tests, so set and unset it within this test only.
-        unsafe { std::env::set_var("KIRI_SOCKET", "/tmp/x.sock") };
+        unsafe { std::env::set_var("KIRI_YTB_SOCKET", "/tmp/x.sock") };
         assert_eq!(socket_path(), PathBuf::from("/tmp/x.sock"));
-        unsafe { std::env::remove_var("KIRI_SOCKET") };
-        assert!(socket_path().ends_with("Library/Application Support/org.bobpark.kiri/kiri.sock"));
+        unsafe { std::env::remove_var("KIRI_YTB_SOCKET") };
+        assert!(
+            socket_path()
+                .ends_with("Library/Application Support/org.bobpark.kiri-ytb/kiri-ytb.sock")
+        );
     }
 }

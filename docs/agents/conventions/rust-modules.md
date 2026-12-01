@@ -11,27 +11,27 @@ related:
 
 # Rust Modules & Layering
 
-> Engine logic the CLI also needs lives in `crates/kiri-core` (no `tauri`, no `rusqlite`). In the app, `lib.rs` only assembles: shell code goes in `app/`, business logic in `domain/<name>/`, infrastructure in `shared/`. Domain core and `shared/` never import `tauri`, so they are unit-testable with an in-memory DB.
+> Engine logic the CLI also needs lives in `crates/kiri-ytb-core` (no `tauri`, no `rusqlite`). In the app, `lib.rs` only assembles: shell code goes in `app/`, business logic in `domain/<name>/`, infrastructure in `shared/`. Domain core and `shared/` never import `tauri`, so they are unit-testable with an in-memory DB.
 
 ## Crate direction
 
 ```
-kiri-cli ──→ kiri-core ←── kiri-app (src-tauri)
+kiri-ytb-cli ──→ kiri-ytb-core ←── kiri-ytb-app (src-tauri)
 ```
 
-- `kiri-core` depends on neither other crate, nor on Tauri or SQLite. Storage reaches it through a trait (`queue::QueueStore`), implemented in the app by `domain/queue/repository.rs::SqliteQueueStore`.
-- `kiri-cli` talks to the app only over the IPC socket (`kiri_core::ipc`); it never links the app.
-- Add to `kiri-core` what both the app and the CLI need (job model, engine, pipeline, tool installers, the IPC protocol). Keep UI-only and Tauri-only concerns in `src-tauri`.
+- `kiri-ytb-core` depends on neither other crate, nor on Tauri or SQLite. Storage reaches it through a trait (`queue::QueueStore`), implemented in the app by `domain/queue/repository.rs::SqliteQueueStore`.
+- `kiri-ytb-cli` talks to the app only over the IPC socket (`kiri_ytb_core::ipc`); it never links the app.
+- Add to `kiri-ytb-core` what both the app and the CLI need (job model, engine, pipeline, tool installers, the IPC protocol). Keep UI-only and Tauri-only concerns in `src-tauri`.
 
 ## Module direction (`src-tauri/src`)
 
 ```
 lib.rs → app/*, domain/*/commands.rs → domain/*/{mod,model,repository}.rs → shared/*
-                         (any layer may use kiri_core)
+                         (any layer may use kiri_ytb_core)
 ```
 
 - `domain/<name>/{mod,model,repository}.rs` and `shared/**` **must not** `use tauri`.
-  - Check with `grep -rn "tauri::\|use tauri" src-tauri/src/domain src-tauri/src/shared | grep -v commands.rs` and `grep -rn "tauri" crates/kiri-core/src`. Both outputs must be empty.
+  - Check with `grep -rn "tauri::\|use tauri" src-tauri/src/domain src-tauri/src/shared | grep -v commands.rs` and `grep -rn "tauri" crates/kiri-ytb-core/src`. Both outputs must be empty.
 - A domain never calls another domain's `repository` directly. Use the other domain's `mod.rs` functions; they are its public API.
 - `app/` may call a domain's public API (example: `app/updater.rs` reads `AppState::settings().update.auto_check`). Domains never call `app/`. The exception is `commands.rs`, which may trigger shell side effects such as relabelling the tray (`queue::commands::on_change`, `settings::commands::patch_and_notify`).
 
@@ -50,8 +50,8 @@ lib.rs → app/*, domain/*/commands.rs → domain/*/{mod,model,repository}.rs �
 
 ## Style
 
-- Log with the `log` macros (`log::info!`, `log::warn!`), never `println!`/`eprintln!` in the app or `kiri-core`. `tauri-plugin-log` routes them to stdout and the log file. (The CLI prints to stdout/stderr — that is its output.)
+- Log with the `log` macros (`log::info!`, `log::warn!`), never `println!`/`eprintln!` in the app or `kiri-ytb-core`. `tauri-plugin-log` routes them to stdout and the log file. (The CLI prints to stdout/stderr — that is its output.)
 - Never use `unwrap()` on I/O or DB results outside tests. Return `AppResult` and let the command surface the error. `Mutex::lock().unwrap()` is fine, since poisoning means a prior panic.
 - A module opens with a `//!` doc line that says what it owns.
 - Mark known shortcuts with `// ponytail:` plus their ceiling and the upgrade path. Example: `lib.rs` aborts setup on a DB open failure.
-- Tests live in a `#[cfg(test)] mod tests` at the bottom of the file they test ([testing](../testing.md)); CLI end-to-end tests in `crates/kiri-cli/tests/`.
+- Tests live in a `#[cfg(test)] mod tests` at the bottom of the file they test ([testing](../testing.md)); CLI end-to-end tests in `crates/kiri-ytb-cli/tests/`.

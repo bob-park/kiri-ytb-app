@@ -42,5 +42,5 @@ Both merge commits (`Merge pull request #N …`) and squash merges (`Title (#N)`
 
 ## Description
 
-- Summarize what changed and how it was verified (the four checks in [testing](../testing.md); light/dark × ko/en for UI).
+- Summarize what changed and how it was verified (the five checks in [testing](../testing.md); light/dark × ko/en for UI).
 - List pre-existing convention violations you noticed but did not fix as follow-ups, instead of fixing them in the same PR.

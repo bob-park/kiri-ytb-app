@@ -22,18 +22,18 @@
    scripts/release-macos.sh
    ```
    스크립트가 하는 일:
-   - `yarn sidecars`(kiri CLI)
+   - `yarn sidecars`(kiri-ytb CLI)
    - `yarn tauri build --bundles app,dmg`: Developer ID 서명, `.app` 공증(API 키), 업데이트 파일과 `.sig` 생성
    - `.dmg`를 `notarytool`로 공증하고 스테이플(Tauri는 `.app`만 공증한다)
    - 초안 릴리스 `v0.4.0`(`--target master`)을 만들고 아래 파일을 올린다.
-     - `kiri_0.4.0_aarch64.dmg`
-     - `kiri_0.4.0_aarch64.app.tar.gz`와 그 `.sig` (업데이트용)
+     - `kiri-ytb_0.4.0_aarch64.dmg`
+     - `kiri-ytb_0.4.0_aarch64.app.tar.gz`와 그 `.sig` (업데이트용)
 
    업로드 없이 빌드·공증만 해 보려면 `scripts/release-macos.sh --build-only`.
 3. **확인:** 결과물은 `target/release/bundle/`에 있다. 두 `spctl` 모두 `accepted`, `source=Notarized Developer ID`가 나와야 한다.
    ```sh
-   spctl --assess --type open --context context:primary-signature -vv target/release/bundle/dmg/kiri_0.4.0_aarch64.dmg
-   spctl --assess --type execute -vv target/release/bundle/macos/kiri.app
+   spctl --assess --type open --context context:primary-signature -vv target/release/bundle/dmg/kiri-ytb_0.4.0_aarch64.dmg
+   spctl --assess --type execute -vv target/release/bundle/macos/kiri-ytb.app
    ```
 4. **릴리스 본문**을 GitHub에서 쓴다.
 5. **업데이트 매니페스트:**
@@ -43,9 +43,9 @@
    릴리스에 올라간 `.sig`로 `latest.json`을 만들어 같은 릴리스에 올린다.
 6. **게시:**
    ```sh
-   gh release edit v0.4.0 -R bob-park/kiri-app --draft=false
+   gh release edit v0.4.0 -R bob-park/kiri-ytb-app --draft=false
    ```
-   앱은 `https://github.com/bob-park/kiri-app/releases/latest/download/latest.json`을 확인한다(실행 10초 뒤, 그 뒤 하루에 한 번).
+   앱은 `https://github.com/bob-park/kiri-ytb-app/releases/latest/download/latest.json`을 확인한다(실행 10초 뒤, 그 뒤 하루에 한 번).
 
 ## 릴리스 후 확인
 
@@ -63,8 +63,8 @@
 ## 문제 해결
 
 - **`failed to decode secret key: ... Invalid symbol`**
-  - 원인: 키체인의 `tauri-updater-kiri`에 개인키 **내용**이 아닌 다른 값(파일 경로, 잘린 값)이 들어 있다.
+  - 원인: 키체인의 `tauri-updater-kiri-ytb`에 개인키 **내용**이 아닌 다른 값(파일 경로, 잘린 값)이 들어 있다.
   - 확인: [업데이트 서명 키](development.md#업데이트-서명-키)대로 다시 저장한다.
   - 이 오류는 공증까지 끝난 뒤 마지막에 나며, 그때는 릴리스에 아무것도 올라가지 않는다.
-- **`missing .../AuthKey_<ID>.p8`** 또는 `security: SecKeychainSearchCopyNext`: 키체인 항목(`tauri-apple-api-key`, `tauri-apple-api-issuer`, `tauri-updater-kiri`, `tauri-updater-kiri-pw`)이나 `~/.config/apple/`의 `.env`·`.p8`이 없다. [서명 준비](development.md#서명-준비-한-번)를 다시 본다.
+- **`missing .../AuthKey_<ID>.p8`** 또는 `security: SecKeychainSearchCopyNext`: 키체인 항목(`tauri-apple-api-key`, `tauri-apple-api-issuer`, `tauri-updater-kiri-ytb`, `tauri-updater-kiri-ytb-pw`)이나 `~/.config/apple/`의 `.env`·`.p8`이 없다. [서명 준비](development.md#서명-준비-한-번)를 다시 본다.
 - **`updater pubkey is empty — see docs/development.md`** 또는 **`plugins.updater.pubkey is empty`**: [업데이트 서명 키](development.md#업데이트-서명-키) 절차를 먼저 한다.

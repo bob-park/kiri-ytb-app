@@ -1,4 +1,4 @@
-//! kiri's Tauri-free core, shared by the app and the CLI.
+//! kiri-ytb's Tauri-free core, shared by the app and the CLI.
 pub mod engine;
 pub mod ffmpeg;
 pub mod files;

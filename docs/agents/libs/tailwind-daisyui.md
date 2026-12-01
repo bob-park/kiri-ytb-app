@@ -29,7 +29,7 @@ related:
 - **Adding an animation:** define `--animate-x` + `@keyframes x` here, follow the motion rules in [design](../design.md), and add `.animate-x` to the reduced-motion block.
 - **Components:**
   - Prefer the settings building blocks and plain Tailwind utilities with the tokens.
-  - daisyUI component classes (`btn`, `card`, `toggle`, …) are available, but kiri uses its own Aurora Glass blocks. Don't mix both styles on one screen.
+  - daisyUI component classes (`btn`, `card`, `toggle`, …) are available, but kiri-ytb uses its own Aurora Glass blocks. Don't mix both styles on one screen.
 - **Conditional classes:** use `cx('base', { 'on-class': cond })` from `classnames`. Don't build class strings with template literals.
 - **Arbitrary values** (`w-[72px]`, `text-[11px]`): use them only to match a design spec; prefer the scale otherwise.
 - **Class order:** Prettier sorts classes. Run `yarn prettier`.
