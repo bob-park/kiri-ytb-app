@@ -3700,9 +3700,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"kiri@workspace:.":
+"kiri-ytb@workspace:.":
   version: 0.0.0-use.local
-  resolution: "kiri@workspace:."
+  resolution: "kiri-ytb@workspace:."
   dependencies:
     "@bob-park/eslint-config-bobpark": "npm:^0.3.0-RC4-20260630"
     "@bob-park/prettier-config-bobpark": "npm:^0.4.0-RC4-20260630"

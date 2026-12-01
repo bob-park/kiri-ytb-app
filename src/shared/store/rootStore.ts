@@ -14,7 +14,7 @@ export const useStore = create<BoundState>()(
       ...createErrorSlice(...a),
       ...createToastSlice(...a),
     })),
-    { name: 'kiri', enabled: import.meta.env.DEV },
+    { name: 'kiri-ytb', enabled: import.meta.env.DEV },
   ),
 );
 

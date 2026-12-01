@@ -12,7 +12,7 @@ const DENO_ASSET: &str = "deno-aarch64-apple-darwin.zip";
 /// Timeouts, so a stalled connection never holds the first-run install forever.
 pub fn http_client() -> reqwest::Client {
     reqwest::Client::builder()
-        .user_agent(concat!("kiri/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("kiri-ytb/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(300)) // long enough for a full yt-dlp/Deno download on a slow line
         .https_only(true)
@@ -254,7 +254,7 @@ const FFMPEG_LATEST: &str = "https://ffmpeg.martin-riedl.de/redirect/latest/maco
 /// Like `http_client()`, but never follows redirects, so `latest` can read `Location`.
 pub fn redirect_client() -> reqwest::Client {
     reqwest::Client::builder()
-        .user_agent(concat!("kiri/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("kiri-ytb/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(20))
         .https_only(true)

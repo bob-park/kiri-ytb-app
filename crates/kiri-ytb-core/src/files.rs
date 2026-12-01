@@ -66,9 +66,9 @@ pub fn move_file(from: &Path, to: &Path) -> io::Result<()> {
     }
 }
 
-/// Marker inside a `.kiripart` package. Only packages with it count as kiri's and get removed.
-pub const PART_MARKER: &str = ".kiri";
-pub const PART_EXT: &str = "kiripart";
+/// Marker inside a `.kiriytbpart` package. Only packages with it count as kiri-ytb's and get removed.
+pub const PART_MARKER: &str = ".kiri-ytb";
+pub const PART_EXT: &str = "kiriytbpart";
 
 /// A title usable as a file name: `/` and `:` become `_`, surrounding spaces and leading dots go, max 120 chars.
 pub fn safe_title(title: &str) -> String {
@@ -94,7 +94,7 @@ pub fn make_part_dir(dir: &Path) -> io::Result<()> {
     fs::write(dir.join(PART_MARKER), b"")
 }
 
-/// Whether it is kiri's package: kiripart extension, a real folder (not a symlink), marker inside.
+/// Whether it is kiri-ytb's package: kiriytbpart extension, a real folder (not a symlink), marker inside.
 pub fn is_part_dir(dir: &Path) -> bool {
     dir.extension().is_some_and(|x| x == PART_EXT)
         && fs::symlink_metadata(dir).is_ok_and(|m| m.is_dir())
@@ -109,7 +109,7 @@ pub fn remove_part_dir(dir: &Path) -> bool {
 /// Creates the folder and actually writes a test file.
 pub fn check_writable(dir: &Path) -> io::Result<()> {
     fs::create_dir_all(dir)?;
-    let probe = dir.join(".kiri-write-test");
+    let probe = dir.join(".kiri-ytb-write-test");
     fs::write(&probe, b"")?;
     fs::remove_file(probe)
 }
@@ -204,27 +204,27 @@ mod tests {
     #[test]
     fn make_part_dir_writes_marker() {
         let d = tempfile::tempdir().unwrap();
-        let p = d.path().join("x/a.kiripart");
+        let p = d.path().join("x/a.kiriytbpart");
         make_part_dir(&p).unwrap();
         assert!(p.join(PART_MARKER).is_file());
         assert_eq!(find_media(&p).unwrap(), None);
     }
 
     #[test]
-    fn remove_part_dir_only_removes_marked_real_kiripart_dirs() {
+    fn remove_part_dir_only_removes_marked_real_kiriytbpart_dirs() {
         let d = tempfile::tempdir().unwrap();
-        let marked = d.path().join("a.kiripart");
+        let marked = d.path().join("a.kiriytbpart");
         make_part_dir(&marked).unwrap();
-        let unmarked = d.path().join("b.kiripart");
+        let unmarked = d.path().join("b.kiriytbpart");
         fs::create_dir(&unmarked).unwrap();
         let other = d.path().join("c");
         make_part_dir(&other).unwrap();
-        let link = d.path().join("l.kiripart");
+        let link = d.path().join("l.kiriytbpart");
         std::os::unix::fs::symlink(&marked, &link).unwrap();
         assert!(!remove_part_dir(&unmarked) && unmarked.exists());
         assert!(!remove_part_dir(&other) && other.exists());
         assert!(!remove_part_dir(&link) && marked.exists());
-        assert!(!remove_part_dir(&d.path().join("missing.kiripart")));
+        assert!(!remove_part_dir(&d.path().join("missing.kiriytbpart")));
         assert!(remove_part_dir(&marked) && !marked.exists());
     }
 
@@ -252,7 +252,7 @@ mod tests {
         );
         fs::write(d.path().join("제목.webm"), "").unwrap();
         fs::write(d.path().join("제목-1.mp4"), "").unwrap();
-        fs::create_dir(d.path().join("제목-3.kiripart")).unwrap(); // in-progress conversions count too
+        fs::create_dir(d.path().join("제목-3.kiriytbpart")).unwrap(); // in-progress conversions count too
         assert_eq!(next_variant_index(d.path(), "제목"), 4);
         assert_eq!(
             variant_path(d.path(), "제목", "mov"),

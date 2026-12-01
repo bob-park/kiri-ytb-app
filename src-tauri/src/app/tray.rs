@@ -190,7 +190,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
             "../../icons/tray-template.png"
         ))?)
         .icon_as_template(true)
-        .tooltip("kiri")
+        .tooltip("kiri-ytb")
         .menu(&menu)
         .show_menu_on_left_click(false) // left click is for double-click, the menu is on right click
         .on_tray_icon_event(move |tray, event| {

@@ -29,4 +29,15 @@ mod tests {
             r#"{"plugins":{"updater":{"pubkey":"dW50cnVzdGVk"}}}"#
         ));
     }
+
+    #[test]
+    fn conf_pubkey_matches_updater_key_pub() {
+        let conf: serde_json::Value =
+            serde_json::from_str(include_str!("../../tauri.conf.json")).unwrap();
+        assert_eq!(
+            conf.pointer("/plugins/updater/pubkey")
+                .and_then(|v| v.as_str()),
+            Some(include_str!("../../updater.key.pub").trim())
+        );
+    }
 }

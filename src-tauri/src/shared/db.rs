@@ -63,7 +63,7 @@ mod tests {
     #[test]
     fn reopen_does_not_rerun() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("nested/kiri.db");
+        let path = dir.path().join("nested/kiri-ytb.db");
         let conn = open(&path).unwrap();
         conn.execute(
             "INSERT INTO meta (key, value) VALUES ('next_job_id', '7')",

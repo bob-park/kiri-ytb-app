@@ -32,7 +32,7 @@ pub fn show_main(app: &AppHandle) -> Result<(), String> {
     // Tauri's native drop handler stays on (no `disable_drag_drop_handler`): it swallows drops,
     // so a link dropped on the window can't navigate the webview. Input is ⌘V only.
     let w = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::App("/".into()))
-        .title("kiri")
+        .title("kiri-ytb")
         .inner_size(760.0, 680.0)
         .min_inner_size(600.0, 560.0)
         .build()

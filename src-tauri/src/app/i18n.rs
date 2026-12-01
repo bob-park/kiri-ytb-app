@@ -45,28 +45,28 @@ pub struct Labels {
 pub fn labels(lang: Lang) -> Labels {
     match lang {
         Lang::Ko => Labels {
-            open: "kiri 열기",
+            open: "kiri-ytb 열기",
             quit: "종료",
             check_update: "업데이트 확인",
             install_update: "v{} 설치",
             idle: "대기 중인 작업 없음",
             active: "진행 중 {n}개 · {p}%",
-            settings_title: "kiri 설정",
-            quit_title: "kiri를 종료할까요?",
+            settings_title: "kiri-ytb 설정",
+            quit_title: "kiri-ytb를 종료할까요?",
             quit_message: "진행 중인 다운로드가 있습니다. 종료하면 다음 실행 때 이어서 받습니다.",
             quit_ok: "종료",
             quit_cancel: "취소",
         },
         Lang::En => Labels {
-            open: "Open kiri",
+            open: "Open kiri-ytb",
             quit: "Quit",
             check_update: "Check for Updates",
             install_update: "Install v{}",
             idle: "No active jobs",
             active: "{n} running · {p}%",
-            settings_title: "kiri Settings",
-            quit_title: "Quit kiri?",
-            quit_message: "Downloads are in progress. They will resume the next time kiri starts.",
+            settings_title: "kiri-ytb Settings",
+            quit_title: "Quit kiri-ytb?",
+            quit_message: "Downloads are in progress. They will resume the next time kiri-ytb starts.",
             quit_ok: "Quit",
             quit_cancel: "Cancel",
         },
@@ -103,7 +103,7 @@ mod tests {
     #[test]
     fn labels_are_localized() {
         assert_eq!(labels(Lang::Ko).quit, "종료");
-        assert_eq!(labels(Lang::En).open, "Open kiri");
+        assert_eq!(labels(Lang::En).open, "Open kiri-ytb");
         assert!(labels(Lang::Ko).active.contains("{n}") && labels(Lang::Ko).active.contains("{p}"));
     }
 }

@@ -20,7 +20,7 @@ pub struct PipelineCfg {
     pub tools: Tools,
     pub hw_accel: bool,
     pub download_dir: PathBuf,
-    /// The job's own folder. In the app: `<save folder>/<title>.kiripart` (created with the `.kiri` marker)
+    /// The job's own folder. In the app: `<save folder>/<title>.kiriytbpart` (created with the `.kiri-ytb` marker)
     pub work_dir: PathBuf,
     pub log_path: PathBuf,
 }
@@ -193,7 +193,7 @@ async fn transcode_file(
         .extension()
         .and_then(|e| e.to_str())
         .unwrap_or("mp4");
-    // The package is named `{stem}-{n}.kiripart`, so the output takes the same number, or the next if taken.
+    // The package is named `{stem}-{n}.kiriytbpart`, so the output takes the same number, or the next if taken.
     let pkg_stem = cfg
         .work_dir
         .file_stem()
@@ -332,8 +332,8 @@ mod tests {
         let cfg = PipelineCfg {
             tools: testutil::tools(&bin, ytdlp, ffmpeg),
             hw_accel: hw,
-            download_dir: d.path().join("Movies/kiri"),
-            work_dir: d.path().join("Movies/kiri/Fake Video.kiripart"),
+            download_dir: d.path().join("Movies/kiri-ytb"),
+            work_dir: d.path().join("Movies/kiri-ytb/Fake Video.kiriytbpart"),
             log_path: d.path().join("logs/1.log"),
         };
         Env { _d: d, cfg }

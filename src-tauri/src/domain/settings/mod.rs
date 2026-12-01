@@ -143,7 +143,7 @@ mod tests {
         );
         assert!(s.general.close_to_tray);
         assert!(
-            s.download.dir.ends_with("/Movies/kiri"),
+            s.download.dir.ends_with("/Movies/kiri-ytb"),
             "{}",
             s.download.dir
         );

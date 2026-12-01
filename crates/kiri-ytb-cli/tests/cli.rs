@@ -32,13 +32,13 @@ fn idle_engine(dir: &Path) -> Engine {
     Engine::new(paths, tools, cfg, tokio::runtime::Handle::current(), |_| {})
 }
 
-async fn kiri(socket: &Path, args: &[&str]) -> (i32, String, String) {
+async fn kiri_ytb(socket: &Path, args: &[&str]) -> (i32, String, String) {
     let socket = socket.to_path_buf();
     let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
     tokio::task::spawn_blocking(move || {
-        let out = Command::new(env!("CARGO_BIN_EXE_kiri"))
+        let out = Command::new(env!("CARGO_BIN_EXE_kiri-ytb"))
             .args(&args)
-            .env("KIRI_SOCKET", &socket)
+            .env("KIRI_YTB_SOCKET", &socket)
             .output()
             .unwrap();
         (
@@ -54,23 +54,23 @@ async fn kiri(socket: &Path, args: &[&str]) -> (i32, String, String) {
 #[tokio::test(flavor = "multi_thread")]
 async fn talks_to_running_app() {
     let d = tempfile::tempdir().unwrap();
-    let socket = d.path().join("kiri.sock");
+    let socket = d.path().join("kiri-ytb.sock");
     let listener = ipc::bind(&socket).await.unwrap();
     tokio::spawn(ipc::serve(listener, idle_engine(d.path())));
 
-    let (code, out, _) = kiri(&socket, &["list"]).await;
+    let (code, out, _) = kiri_ytb(&socket, &["list"]).await;
     assert_eq!((code, out.trim()), (0, "no jobs"));
 
-    let (code, out, _) = kiri(&socket, &["--json", "status"]).await;
+    let (code, out, _) = kiri_ytb(&socket, &["--json", "status"]).await;
     assert_eq!(code, 0);
     let v: serde_json::Value = serde_json::from_str(&out).unwrap();
     assert_eq!(v, serde_json::json!({"type": "jobs", "jobs": []}));
 
-    let (code, _, err) = kiri(&socket, &["stop", "42"]).await;
+    let (code, _, err) = kiri_ytb(&socket, &["stop", "42"]).await;
     assert_eq!(code, 1);
     assert!(err.contains("job 42 not found"), "{err}");
 
-    let (code, _, err) = kiri(&socket, &["add", "hello"]).await;
+    let (code, _, err) = kiri_ytb(&socket, &["add", "hello"]).await;
     assert_eq!(code, 1);
     assert!(err.contains("not a YouTube URL"), "{err}");
 }
@@ -78,7 +78,7 @@ async fn talks_to_running_app() {
 #[tokio::test(flavor = "multi_thread")]
 async fn exit_code_2_when_app_not_running() {
     let d = tempfile::tempdir().unwrap();
-    let (code, _, err) = kiri(&d.path().join("none.sock"), &["list"]).await;
+    let (code, _, err) = kiri_ytb(&d.path().join("none.sock"), &["list"]).await;
     assert_eq!(code, 2);
     assert!(err.contains("not running"), "{err}");
 }
@@ -114,14 +114,14 @@ fn engine_with_ffprobe(dir: &Path) -> Engine {
     Engine::new(paths, tools, cfg, tokio::runtime::Handle::current(), |_| {})
 }
 
-async fn kiri_in(cwd: &Path, socket: &Path, args: &[&str]) -> (i32, String, String) {
+async fn kiri_ytb_in(cwd: &Path, socket: &Path, args: &[&str]) -> (i32, String, String) {
     let (cwd, socket) = (cwd.to_path_buf(), socket.to_path_buf());
     let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
     tokio::task::spawn_blocking(move || {
-        let out = Command::new(env!("CARGO_BIN_EXE_kiri"))
+        let out = Command::new(env!("CARGO_BIN_EXE_kiri-ytb"))
             .args(&args)
             .current_dir(&cwd)
-            .env("KIRI_SOCKET", &socket)
+            .env("KIRI_YTB_SOCKET", &socket)
             .output()
             .unwrap();
         (
@@ -137,12 +137,12 @@ async fn kiri_in(cwd: &Path, socket: &Path, args: &[&str]) -> (i32, String, Stri
 #[tokio::test(flavor = "multi_thread")]
 async fn transcode_sends_absolute_path_with_spaces() {
     let d = tempfile::tempdir().unwrap();
-    let socket = d.path().join("kiri.sock");
+    let socket = d.path().join("kiri-ytb.sock");
     let listener = ipc::bind(&socket).await.unwrap();
     tokio::spawn(ipc::serve(listener, engine_with_ffprobe(d.path())));
     std::fs::write(d.path().join("내 영상 01.mkv"), "x").unwrap();
 
-    let (code, out, err) = kiri_in(
+    let (code, out, err) = kiri_ytb_in(
         d.path(),
         &socket,
         &[
@@ -167,7 +167,7 @@ async fn transcode_sends_absolute_path_with_spaces() {
     assert_eq!(v["job"]["title"], "내 영상 01.mkv");
     assert_eq!(v["job"]["quality_label"], "720p");
 
-    let (code, out, _) = kiri_in(
+    let (code, out, _) = kiri_ytb_in(
         d.path(),
         &socket,
         &["transcode", "./내 영상 01.mkv", "--format", "mp3"],
@@ -181,7 +181,7 @@ async fn transcode_sends_absolute_path_with_spaces() {
 async fn transcode_missing_source_exits_1_without_app() {
     let d = tempfile::tempdir().unwrap();
     // Even with no app (no socket) the source check comes first, so it exits 1, not 2.
-    let (code, _, err) = kiri(
+    let (code, _, err) = kiri_ytb(
         &d.path().join("none.sock"),
         &["transcode", "/nope/x.mkv", "--format", "mp3"],
     )

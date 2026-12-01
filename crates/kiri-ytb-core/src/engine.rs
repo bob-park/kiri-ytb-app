@@ -668,7 +668,7 @@ mod tests {
         let cfg = EngineConfig {
             max_concurrent: max,
             hw_accel: true,
-            download_dir: dir.join("Movies/kiri"),
+            download_dir: dir.join("Movies/kiri-ytb"),
             default_quality: "best".into(),
             default_preset: Preset::Original,
             default_subtitles: vec!["ko".into()],
@@ -757,10 +757,10 @@ mod tests {
         assert_eq!(done.id, job.id);
         assert_eq!(
             done.output.as_deref(),
-            Some(e.d.path().join("Movies/kiri/Fake Video.mp4").as_path())
+            Some(e.d.path().join("Movies/kiri-ytb/Fake Video.mp4").as_path())
         );
         assert!(
-            !e.d.path().join("Movies/kiri/a.kiripart").exists(),
+            !e.d.path().join("Movies/kiri-ytb/a.kiriytbpart").exists(),
             "package cleaned after success"
         );
         assert_eq!(done.work_dir, None);
@@ -776,15 +776,16 @@ mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    async fn running_job_downloads_into_kiripart_package() {
+    async fn running_job_downloads_into_kiriytbpart_package() {
         let e = env("sleep 30", 2);
         e.engine.add(new_job("Rust in 100 Seconds")).unwrap();
         let wd = work_dir_of(&e.engine, 1);
         assert_eq!(
             wd,
-            e.d.path().join("Movies/kiri/Rust in 100 Seconds.kiripart")
+            e.d.path()
+                .join("Movies/kiri-ytb/Rust in 100 Seconds.kiriytbpart")
         );
-        assert!(wd.join(".kiri").is_file());
+        assert!(wd.join(".kiri-ytb").is_file());
         // It must also stay in the saved queue to resume on the next launch.
         let saved = QueueState::load(&e.d.path().join("data/queue.json"));
         assert_eq!(saved.jobs[0].work_dir.as_deref(), Some(wd.as_path()));
@@ -804,8 +805,8 @@ mod tests {
         e.engine.set_config(cfg);
         e.engine.restart(1).unwrap();
         let fresh = work_dir_of(&e.engine, 1);
-        assert_eq!(fresh, e.d.path().join("Elsewhere/a.kiripart"));
-        assert!(fresh.join(".kiri").is_file());
+        assert_eq!(fresh, e.d.path().join("Elsewhere/a.kiriytbpart"));
+        assert!(fresh.join(".kiri-ytb").is_file());
         e.engine.stop(1).unwrap();
     }
 
@@ -815,14 +816,14 @@ mod tests {
         let mut q = QueueState::default();
         q.add(new_job("a"), 0);
         q.get_mut(1).unwrap().state = JobState::Stopped;
-        q.get_mut(1).unwrap().work_dir = Some(d.path().join("Gone/a.kiripart"));
+        q.get_mut(1).unwrap().work_dir = Some(d.path().join("Gone/a.kiriytbpart"));
         q.save(&d.path().join("data/queue.json")).unwrap();
         let engine = engine_at(d.path(), "sleep 30", 1);
         engine.start();
         engine.restart(1).unwrap();
         assert_eq!(
             work_dir_of(&engine, 1),
-            d.path().join("Movies/kiri/a.kiripart")
+            d.path().join("Movies/kiri-ytb/a.kiriytbpart")
         );
         engine.stop(1).unwrap();
     }
@@ -846,7 +847,7 @@ mod tests {
         e.engine.add(new_job("a")).unwrap();
         let wd = work_dir_of(&e.engine, 1);
         wait_for(&e.engine, |j| matches!(j[0].state, JobState::Failed(_))).await;
-        assert!(wd.join(".kiri").is_file());
+        assert!(wd.join(".kiri-ytb").is_file());
     }
 
     #[tokio::test(flavor = "multi_thread")]
@@ -854,9 +855,12 @@ mod tests {
         let e = env("sleep 30", 2);
         e.engine.add(new_job("a")).unwrap();
         e.engine.add(new_job("a")).unwrap();
-        let kiri = e.d.path().join("Movies/kiri");
-        assert_eq!(work_dir_of(&e.engine, 1), kiri.join("a.kiripart"));
-        assert_eq!(work_dir_of(&e.engine, 2), kiri.join("a (1).kiripart"));
+        let kiri_ytb = e.d.path().join("Movies/kiri-ytb");
+        assert_eq!(work_dir_of(&e.engine, 1), kiri_ytb.join("a.kiriytbpart"));
+        assert_eq!(
+            work_dir_of(&e.engine, 2),
+            kiri_ytb.join("a (1).kiriytbpart")
+        );
         e.engine.stop(1).unwrap();
         e.engine.stop(2).unwrap();
     }
@@ -868,7 +872,10 @@ mod tests {
         let wd = work_dir_of(&e.engine, 1);
         e.engine.stop(1).unwrap();
         wait_for(&e.engine, |_| !e.engine.has_active()).await;
-        assert!(wd.join(".kiri").exists(), "stopped job keeps its package");
+        assert!(
+            wd.join(".kiri-ytb").exists(),
+            "stopped job keeps its package"
+        );
         let mut cfg = e.engine.config();
         cfg.download_dir = e.d.path().join("Elsewhere");
         e.engine.set_config(cfg);
@@ -966,7 +973,7 @@ mod tests {
         wait_for(&e.engine, |j| j[0].state == JobState::Completed).await;
         tokio::time::sleep(Duration::from_millis(300)).await;
         assert_eq!(state_of(&e.engine, 1), JobState::Completed);
-        let outputs = fs::read_dir(e.d.path().join("Movies/kiri"))
+        let outputs = fs::read_dir(e.d.path().join("Movies/kiri-ytb"))
             .unwrap()
             .filter(|f| {
                 f.as_ref()
@@ -988,7 +995,7 @@ mod tests {
         let e = env("sleep 30", 2);
         e.engine.add(new_job("a")).unwrap();
         tokio::time::sleep(Duration::from_millis(200)).await;
-        let wd = e.d.path().join("Movies/kiri/a.kiripart");
+        let wd = e.d.path().join("Movies/kiri-ytb/a.kiriytbpart");
         assert!(wd.exists());
         e.engine.remove(1).unwrap();
         assert!(e.engine.list().is_empty());
@@ -1100,7 +1107,7 @@ mod tests {
         q.get_mut(1).unwrap().state = JobState::Stopped;
         q.save(&d.path().join("data/queue.json")).unwrap();
         let engine = engine_at(d.path(), "sleep 30", 1);
-        let out = d.path().join("Movies/kiri/a.mp4");
+        let out = d.path().join("Movies/kiri-ytb/a.mp4");
         engine.finish(1, None, Ok(out.clone()));
         let j = &engine.list()[0];
         assert_eq!(j.state, JobState::Completed);
@@ -1139,7 +1146,7 @@ mod tests {
         let mut nj = new_job("a");
         nj.options.preset = Preset::Mp4H264;
         engine.add(nj).unwrap();
-        let original = d.path().join("Movies/kiri/Fake Video.mp4");
+        let original = d.path().join("Movies/kiri-ytb/Fake Video.mp4");
         wait_for(&engine, |j| {
             j[0].state == JobState::Encoding && j[0].original.is_some()
         })
@@ -1162,7 +1169,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn remove_while_encoding_keeps_original() {
         let (e, original) = encoding_env().await;
-        let wd = e.d.path().join("Movies/kiri/a.kiripart");
+        let wd = e.d.path().join("Movies/kiri-ytb/a.kiriytbpart");
         assert!(original.exists() && wd.exists());
         e.engine.remove(1).unwrap();
         wait_for(&e.engine, |_| !wd.exists()).await;
@@ -1175,7 +1182,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn clear_completed_removes_only_completed_and_keeps_files() {
         let d = tempfile::tempdir().unwrap();
-        let out = d.path().join("Movies/kiri/a.mp4");
+        let out = d.path().join("Movies/kiri-ytb/a.mp4");
         std::fs::create_dir_all(out.parent().unwrap()).unwrap();
         std::fs::write(&out, "x").unwrap();
         let mut q = QueueState::default();
@@ -1215,17 +1222,17 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn new_engine_removes_legacy_cache_and_orphan_packages() {
         let d = tempfile::tempdir().unwrap();
-        let kiri = d.path().join("Movies/kiri");
+        let kiri_ytb = d.path().join("Movies/kiri-ytb");
         let marked = |n: &str| {
-            let p = kiri.join(n);
+            let p = kiri_ytb.join(n);
             fs::create_dir_all(&p).unwrap();
-            fs::write(p.join(".kiri"), "").unwrap();
+            fs::write(p.join(".kiri-ytb"), "").unwrap();
             p
         };
-        let stopped = marked("s.kiripart");
-        let queued = marked("q.kiripart");
-        let orphan = marked("o.kiripart");
-        let unmarked = kiri.join("foo.kiripart");
+        let stopped = marked("s.kiriytbpart");
+        let queued = marked("q.kiriytbpart");
+        let orphan = marked("o.kiriytbpart");
+        let unmarked = kiri_ytb.join("foo.kiriytbpart");
         fs::create_dir_all(&unmarked).unwrap();
         let mut q = QueueState::default();
         q.add(new_job("s"), 0);
@@ -1249,10 +1256,10 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn orphan_cleanup_matches_referenced_paths_case_insensitively() {
         let d = tempfile::tempdir().unwrap();
-        let kiri = d.path().join("Movies/kiri");
-        let pkg = kiri.join("s.kiripart");
+        let kiri_ytb = d.path().join("Movies/kiri-ytb");
+        let pkg = kiri_ytb.join("s.kiriytbpart");
         files::make_part_dir(&pkg).unwrap();
-        let other_case = d.path().join("MOVIES/KIRI/s.kiripart");
+        let other_case = d.path().join("MOVIES/KIRI-YTB/s.kiriytbpart");
         if !other_case.exists() {
             return; // cannot be checked on a case-sensitive file system
         }
@@ -1268,7 +1275,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn corrupt_queue_skips_orphan_cleanup() {
         let d = tempfile::tempdir().unwrap();
-        let pkg = d.path().join("Movies/kiri/s.kiripart");
+        let pkg = d.path().join("Movies/kiri-ytb/s.kiriytbpart");
         files::make_part_dir(&pkg).unwrap();
         fs::create_dir_all(d.path().join("data")).unwrap();
         fs::write(d.path().join("data/queue.json"), "{nope").unwrap();
@@ -1397,7 +1404,7 @@ mod tests {
         assert!(out.exists());
         assert_eq!(std::fs::read_to_string(&src).unwrap(), "orig");
         assert_eq!(std::fs::metadata(&src).unwrap().modified().unwrap(), before);
-        assert!(!e.d.path().join("clips/clip-1.kiripart").exists());
+        assert!(!e.d.path().join("clips/clip-1.kiriytbpart").exists());
     }
 
     #[tokio::test(flavor = "multi_thread")]

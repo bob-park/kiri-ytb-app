@@ -65,7 +65,7 @@ export default function UpdateTab({ jobs, tools, update }: Readonly<UpdateTabPro
 
   return (
     <>
-      <SettingSection title="kiri">
+      <SettingSection title="kiri-ytb">
         <SettingRow label={t.settings.update.appVersion(version)} desc={appDesc}>
           <div className="flex gap-1.5">
             {phase === 'ready' && (

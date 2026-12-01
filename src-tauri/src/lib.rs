@@ -35,7 +35,7 @@ pub fn run() {
             let path = app.path();
             // ponytail: a DB that cannot be opened aborts setup; add a recovery dialog if
             // users ever hit it.
-            let conn = shared::db::open(&path.app_local_data_dir()?.join("kiri.db"))
+            let conn = shared::db::open(&path.app_local_data_dir()?.join("kiri-ytb.db"))
                 .inspect_err(|e| log::error!("cannot open database: {e}"))?;
             // A failed import keeps the JSON file in place and starts from defaults.
             match settings::import_json(&conn, &path.app_config_dir()?.join("settings.json")) {
@@ -124,6 +124,6 @@ pub fn run() {
             cli_install::uninstall_cli,
         ])
         .build(tauri::generate_context!())
-        .expect("error while building kiri")
+        .expect("error while building kiri-ytb")
         .run(|app, event| quit::on_run_event(app, event));
 }

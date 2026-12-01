@@ -5,7 +5,7 @@ export async function getCliStatus() {
   return call<CliStatus>('cli_status');
 }
 
-/** Links `/usr/local/bin/kiri` to the bundled CLI (asks for an admin password). */
+/** Links `/usr/local/bin/kiri-ytb` to the bundled CLI (asks for an admin password). */
 export async function installCli() {
   return call<void>('install_cli');
 }
