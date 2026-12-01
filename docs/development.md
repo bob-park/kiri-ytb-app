@@ -34,7 +34,7 @@ yarn sidecars                                 # kiri-ytb CLI 를 src-tauri/binar
 ## 개발 실행
 
 ```bash
-yarn tauri dev
+yarn dotenv -e .env.development.local -- yarn tauri dev   # .env.development.local 은 없어도 된다
 ```
 
 - Vite 개발 서버(`http://localhost:1420`)와 Rust 앱이 함께 뜬다. 프론트 코드는 즉시 반영되고, Rust 코드나 `tauri.conf.json`을 바꾸면 다시 빌드되고 재시작된다.
@@ -54,12 +54,13 @@ yarn tauri dev
 
 ```bash
 cargo test --workspace   # Rust: kiri-ytb-core(엔진·파이프라인·파서·IPC), kiri-ytb-cli, 앱(DB·마이그레이션·도메인·에러 직렬화)
+cargo fmt --all --check  # Rust 포맷 (rustfmt.toml). --check 를 빼면 고쳐 준다
 yarn test                # 프론트 순수 로직(src/**/*.test.ts) + 스크립트(scripts/*.test.mjs), node:test
 yarn typecheck           # TypeScript 타입 검사 (ko 사전 키 누락도 여기서 잡힌다)
 yarn lint                # ESLint + Prettier (@bob-park 설정)
 ```
 
-네 가지 모두 통과해야 변경이 끝난 것이다. `yarn prettier`로 포맷을 일괄 적용한다.
+다섯 가지 모두 통과해야 변경이 끝난 것이다. `yarn prettier`로 포맷을 일괄 적용한다.
 
 ## 빌드
 

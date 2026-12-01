@@ -10,11 +10,12 @@ related:
 
 # Testing
 
-> Rust: `cargo test --workspace` (engine, CLI, app domains, DB, errors). Frontend and scripts: `yarn test` (Node built-in `node:test`, no extra libraries). Plus `yarn typecheck` and `yarn lint`. All four must pass before a change is done.
+> Rust: `cargo test --workspace` (engine, CLI, app domains, DB, errors), plus `cargo fmt --all --check` (rules in `rustfmt.toml`). Frontend and scripts: `yarn test` (Node built-in `node:test`, no extra libraries). Plus `yarn typecheck` and `yarn lint`. All five must pass before a change is done.
 
 | Command | Covers | Lives in |
 | ------- | ------ | -------- |
 | `cargo test --workspace` | `kiri-ytb-core` (engine, pipeline with fake tools, parsers, IPC, files, tools), `kiri-ytb-cli` (against a fake socket), `kiri-ytb-app` (settings/queue domains and import, migrations, `AppError` serialization, updater/tray/quit/cli_install helpers, native i18n, the pubkey guard) | `#[cfg(test)] mod tests` at the bottom of each Rust file; `crates/kiri-ytb-cli/tests/` |
+| `cargo fmt --all --check` | Rust formatting (`rustfmt.toml` at the workspace root); run without `--check` to fix | — |
 | `yarn test` | pure TS logic (`src/**/*.test.ts`) and scripts (`scripts/*.test.mjs`) | next to the file under test |
 | `yarn typecheck` | types, including missing i18n keys | — |
 | `yarn lint` | ESLint + Prettier (`eslint src`) | — |
@@ -37,5 +38,5 @@ Run node/yarn through mise (`mise exec -- yarn test`). `cargo test -p <crate>` (
 ## Constraints
 
 - `node --test` runs TS by stripping types. It cannot resolve `@/`, so a tested file may use `@/…` only in `import type` lines ([module-aliases](./conventions/module-aliases.md)).
-- **Tauri-dependent code** (`commands.rs`, most of `app/*`) has no unit tests beyond pure helpers. Keep it thin and verify it in `yarn tauri dev`.
+- **Tauri-dependent code** (`commands.rs`, most of `app/*`) has no unit tests beyond pure helpers. Keep it thin and verify it in the running app ([build-run](./build-run.md)).
 - **UI changes:** check them in the running app in light/dark and ko/en ([design](./design.md)).

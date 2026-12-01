@@ -82,3 +82,7 @@ dist/
 src-tauri/binaries/
 src-tauri/gen/
 *.tsbuildinfo
+
+# local env and UI test output
+.env*.local
+.ui-test-results/
