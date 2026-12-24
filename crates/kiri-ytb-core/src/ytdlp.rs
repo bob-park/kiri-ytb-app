@@ -74,6 +74,11 @@ fn is_video(f: &Value) -> bool {
         && f["height"].as_u64().is_some()
         && f["ext"].as_str() != Some("mhtml")
 }
+fn is_hls(f: &Value) -> bool {
+    f["protocol"]
+        .as_str()
+        .is_some_and(|p| p.starts_with("m3u8"))
+}
 fn is_audio(f: &Value) -> bool {
     f["vcodec"].as_str() == Some("none") && has_audio(f)
 }
@@ -111,12 +116,13 @@ pub fn parse_probe(json: &str) -> Result<VideoInfo, String> {
         .max_by(|a, b| num(a, "abr").total_cmp(&num(b, "abr")))
         .and_then(size);
 
-    // one format per (height, fps): the one with the highest tbr
-    let mut best: Vec<(Quality, f64)> = Vec::new();
+    // One format per (height, fps): non-HLS first, then the highest tbr. HLS tbr is the
+    // declared peak, and its mpegts output fails to merge into mkv.
+    let mut best: Vec<(Quality, (bool, f64))> = Vec::new();
     for f in formats.iter().filter(|f| is_video(f)) {
         let height = f["height"].as_u64().unwrap_or(0) as u32;
         let fps = f["fps"].as_f64().map(|x| x.round() as u32);
-        let tbr = num(f, "tbr");
+        let rank = (!is_hls(f), num(f, "tbr"));
         let extra = if has_audio(f) {
             0
         } else {
@@ -134,9 +140,9 @@ pub fn parse_probe(json: &str) -> Result<VideoInfo, String> {
             .iter_mut()
             .find(|(b, _)| b.height == height && b.fps == fps)
         {
-            Some(slot) if tbr > slot.1 => *slot = (q, tbr),
+            Some(slot) if rank > slot.1 => *slot = (q, rank),
             Some(_) => {}
-            None => best.push((q, tbr)),
+            None => best.push((q, rank)),
         }
     }
     let mut qualities: Vec<Quality> = best.into_iter().map(|(q, _)| q).collect();
@@ -429,6 +435,23 @@ mod tests {
         assert_eq!(q[0].vcodec, "AVC");
         assert_eq!(q[0].filesize, Some(85_000_000 + 3_000_000)); // video + bestaudio
         assert_eq!(q[2].filesize, Some(20_000_000)); // formats with audio are not summed
+    }
+
+    #[test]
+    fn prefers_non_hls_over_higher_tbr_hls() {
+        // HLS tbr is the declared peak bitrate, so it beats DASH on tbr alone;
+        // the mpegts it produces fails to merge into mkv.
+        let json = r#"{"id":"x","title":"t","formats":[
+          {"format_id":"270","ext":"mp4","vcodec":"avc1.640028","acodec":"none","height":1080,"fps":30.0,"tbr":5449.487,"protocol":"m3u8_native"},
+          {"format_id":"137","ext":"mp4","vcodec":"avc1.640028","acodec":"none","height":1080,"fps":30,"tbr":2388.765,"protocol":"https","filesize":130427194},
+          {"format_id":"136","ext":"mp4","vcodec":"avc1.64001F","acodec":"none","height":720,"fps":30,"tbr":1249.199,"protocol":"https"},
+          {"format_id":"232","ext":"mp4","vcodec":"avc1.64001F","acodec":"none","height":720,"fps":30.0,"tbr":2628.447,"protocol":"m3u8"},
+          {"format_id":"625","ext":"mp4","vcodec":"vp09.00.50.08","acodec":"none","height":2160,"fps":30.0,"tbr":15000,"protocol":"m3u8_native"}
+        ]}"#;
+        let q = parse_probe(json).unwrap().qualities;
+        let ids: Vec<_> = q.iter().map(|q| q.format_id.as_str()).collect();
+        assert_eq!(ids, vec!["625", "137", "136"]); // HLS only where nothing else exists
+        assert_eq!(q[1].filesize, Some(130427194));
     }
 
     #[test]
