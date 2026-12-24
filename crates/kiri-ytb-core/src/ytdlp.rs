@@ -4,7 +4,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::Path;
 
-pub const PROGRESS_TEMPLATE: &str = "download:KIRI_YTB|%(progress._percent_str)s|%(progress.speed)s|%(progress._eta_str)s|%(progress.fragment_index)s|%(progress.fragment_count)s";
+pub const PROGRESS_TEMPLATE: &str = "download:KIRI_YTB|%(progress._percent_str)s|%(progress.speed)s|%(progress._eta_str)s|%(progress.fragment_index)s|%(progress.fragment_count)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s";
+
+/// Printed once before the download: the size of the whole job (video + audio).
+pub const TOTAL_PREFIX: &str = "KIRI_YTB_TOTAL|";
 
 const HOSTS: [&str; 5] = [
     "youtube.com",
@@ -238,6 +241,10 @@ pub fn download_args(url: &str, o: &JobOptions, tools: &Tools, out_dir: &Path) -
         "never".into(),
         "--progress-template".into(),
         PROGRESS_TEMPLATE.into(),
+        "--print".into(),
+        format!("before_dl:{TOTAL_PREFIX}%(filesize,filesize_approx)s"),
+        // --print turns on quiet mode; the tracker needs the "[download] Destination:" lines.
+        "--no-quiet".into(),
         "--ffmpeg-location".into(),
         ffmpeg_dir,
         "--js-runtimes".into(),
@@ -269,6 +276,15 @@ pub struct Progress {
     pub fraction: f32,
     pub speed: Option<String>,
     pub eta: Option<String>,
+    /// Bytes downloaded so far. From `parse_progress`: of the current stream. From the tracker: of the job.
+    pub downloaded: Option<u64>,
+    /// Exact size in bytes, same scope as `downloaded`. None when yt-dlp only has an estimate (HLS).
+    pub total: Option<u64>,
+}
+
+/// yt-dlp prints byte counts as integers or floats, and "NA" when unknown.
+fn bytes(s: Option<&str>) -> Option<u64> {
+    s?.trim().parse::<f64>().ok().map(|b| b as u64)
 }
 
 /// Parses only lines printed by PROGRESS_TEMPLATE.
@@ -289,11 +305,11 @@ pub fn parse_progress(line: &str) -> Option<Progress> {
             .filter(|s| !s.is_empty() && !s.starts_with("Unknown") && *s != "N/A" && *s != "NA")
             .map(String::from)
     };
-    // Speed arrives as raw bytes/s and is shown as MB/s (units of 1,000,000).
+    // Speed arrives as raw bytes/s and is shown as MB/s in units of 1024², like the sizes.
     let speed = parts
         .next()
         .and_then(|v| v.trim().parse::<f64>().ok())
-        .map(|bps| format!("{:.1} MB/s", bps / 1_000_000.0));
+        .map(|bps| format!("{:.1} MB/s", bps / 1_048_576.0));
     let eta = clean(parts.next());
     let num = |s: Option<&str>| s.and_then(|s| s.trim().parse::<u32>().ok());
     let fraction = match (num(parts.next()), num(parts.next())) {
@@ -304,6 +320,8 @@ pub fn parse_progress(line: &str) -> Option<Progress> {
         fraction: fraction.clamp(0.0, 1.0),
         speed,
         eta,
+        downloaded: bytes(parts.next()),
+        total: bytes(parts.next()),
     })
 }
 
@@ -322,11 +340,23 @@ const SUBTITLE_EXT: [&str; 9] = [
 
 /// Turns the whole yt-dlp output into download progress that never goes backwards.
 /// Subtitle progress is ignored; video + audio are chained as 0–95% / 95–100%.
+/// Byte counts are summed over the media streams, so they describe the whole job.
 pub struct ProgressTracker {
     streams: usize,
     media: usize,
     skipping: bool,
     shown: f32,
+    /// Whole-job size printed before the download (TOTAL_PREFIX).
+    expected: Option<u64>,
+    /// Bytes and exact totals of the streams already finished.
+    done: (u64, u64),
+    /// Bytes and exact total of the stream being downloaded.
+    current: (u64, Option<u64>),
+    /// False once a stream had no exact total; the job total is then unknown.
+    exact: bool,
+    shown_bytes: u64,
+    /// The media file being downloaded; yt-dlp prints its Destination again after a retry.
+    last_media: String,
 }
 
 impl ProgressTracker {
@@ -338,18 +368,32 @@ impl ProgressTracker {
             media: 0,
             skipping: false,
             shown: 0.0,
+            expected: None,
+            done: (0, 0),
+            current: (0, None),
+            exact: true,
+            shown_bytes: 0,
+            last_media: String::new(),
         }
     }
 
     pub fn feed(&mut self, line: &str) -> Option<Progress> {
+        if let Some(total) = line.trim().strip_prefix(TOTAL_PREFIX) {
+            self.expected = bytes(Some(total));
+            return None;
+        }
         if let Some(path) = line.trim().strip_prefix("[download] Destination: ") {
             let ext = Path::new(path)
                 .extension()
                 .and_then(|e| e.to_str())
                 .unwrap_or("");
             self.skipping = SUBTITLE_EXT.contains(&ext);
-            if !self.skipping {
+            if !self.skipping && path != self.last_media {
+                self.last_media = path.to_string();
                 self.media += 1;
+                self.done.0 += self.current.0;
+                self.done.1 += self.current.1.unwrap_or(0);
+                self.current = (0, None);
             }
             return None;
         }
@@ -363,8 +407,26 @@ impl ProgressTracker {
             _ => (Self::VIDEO_SHARE, 1.0),
         };
         self.shown = self.shown.max(lo + (hi - lo) * p.fraction);
+        match p.total {
+            Some(t) => self.current.1 = Some(t),
+            None => self.exact = false,
+        }
+        // A stream already on disk (restart) reports one finished line with no byte count.
+        let finished = if p.fraction >= 1.0 { p.total } else { None };
+        let downloaded = p.downloaded.or(finished).map(|d| {
+            self.current.0 = self.current.0.max(d);
+            self.shown_bytes = self.shown_bytes.max(self.done.0 + self.current.0);
+            self.shown_bytes
+        });
+        // The pre-download size counts only streams with a known size, so it is trusted
+        // only while every stream seen so far had an exact total.
+        let total = self
+            .exact
+            .then(|| (self.done.1 + self.current.1.unwrap_or(0)).max(self.expected.unwrap_or(0)));
         Some(Progress {
             fraction: self.shown,
+            downloaded,
+            total,
             ..p
         })
     }
@@ -540,6 +602,10 @@ mod tests {
             s.contains(&format!("--progress-template {PROGRESS_TEMPLATE}")),
             "{s}"
         );
+        assert!(
+            s.contains("--print before_dl:KIRI_YTB_TOTAL|%(filesize,filesize_approx)s --no-quiet"),
+            "{s}"
+        );
         assert_eq!(a[a.len() - 3], "/c/jobs/1/%(title)s.%(ext)s");
         assert_eq!(a[a.len() - 2], "--");
         assert_eq!(a.last().unwrap(), "https://youtu.be/x");
@@ -563,13 +629,13 @@ mod tests {
     fn parses_progress_lines() {
         let p = parse_progress("KIRI_YTB|  45.3%|2202009.6|00:12").unwrap();
         assert!((p.fraction - 0.453).abs() < 1e-4);
-        assert_eq!(p.speed.as_deref(), Some("2.2 MB/s"));
+        assert_eq!(p.speed.as_deref(), Some("2.1 MB/s"));
         assert_eq!(
             parse_progress("KIRI_YTB|1.0%|450000|00:12")
                 .unwrap()
                 .speed
                 .as_deref(),
-            Some("0.5 MB/s")
+            Some("0.4 MB/s")
         );
         assert_eq!(
             parse_progress("KIRI_YTB|1.0%|NA|00:12").unwrap().speed,
@@ -580,6 +646,100 @@ mod tests {
         assert_eq!((done.fraction, done.speed, done.eta), (1.0, None, None));
         assert!(parse_progress("[download] Destination: x.mp4").is_none());
         assert!(parse_progress("KIRI_YTB|  N/A%|x|y").is_none());
+    }
+
+    #[test]
+    fn parses_byte_counts() {
+        let p = parse_progress("KIRI_YTB| 45.3%|1000000|00:10|NA|NA|4193280|6302125").unwrap();
+        assert_eq!((p.downloaded, p.total), (Some(4193280), Some(6302125)));
+        let float = parse_progress("KIRI_YTB| 45.3%|1000000|00:10|NA|NA|1024.0|NA").unwrap();
+        assert_eq!((float.downloaded, float.total), (Some(1024), None));
+        let old = parse_progress("KIRI_YTB| 45.3%|1000000|00:10|NA|NA").unwrap();
+        assert_eq!((old.downloaded, old.total), (None, None));
+    }
+
+    #[test]
+    fn tracker_sums_bytes_across_streams() {
+        let mut t = ProgressTracker::new(2);
+        assert!(t.feed("KIRI_YTB_TOTAL|10804411").is_none());
+        t.feed("[download] Destination: /tmp/v.f160.mp4");
+        let a = t
+            .feed("KIRI_YTB| 50.0%|1|00:01|NA|NA|2251143|4502286")
+            .unwrap();
+        assert_eq!((a.downloaded, a.total), (Some(2251143), Some(10804411)));
+        t.feed("KIRI_YTB|100.0%|1|00:00|NA|NA|4502286|4502286");
+        t.feed("[download] Destination: /tmp/v.f251.webm");
+        let b = t
+            .feed("KIRI_YTB| 66.5%|1|00:01|NA|NA|4193280|6302125")
+            .unwrap();
+        assert_eq!(
+            (b.downloaded, b.total),
+            (Some(4502286 + 4193280), Some(10804411))
+        );
+    }
+
+    #[test]
+    fn tracker_total_without_the_pre_download_line_is_the_sum_seen() {
+        let mut t = ProgressTracker::new(1);
+        t.feed("[download] Destination: /tmp/a.webm");
+        let p = t.feed("KIRI_YTB| 10.0%|1|00:01|NA|NA|100|1000").unwrap();
+        assert_eq!((p.downloaded, p.total), (Some(100), Some(1000)));
+    }
+
+    #[test]
+    fn tracker_hides_the_total_when_a_stream_has_none() {
+        // HLS video + m4a: the pre-download total is the audio size only.
+        let mut t = ProgressTracker::new(2);
+        t.feed("KIRI_YTB_TOTAL|7070878");
+        t.feed("[download] Destination: /tmp/v.f270.mp4");
+        let v = t.feed("KIRI_YTB| 10.0%|1|00:30|8|82|13000000|NA").unwrap();
+        assert_eq!((v.downloaded, v.total), (Some(13000000), None));
+        t.feed("[download] Destination: /tmp/v.f140.m4a");
+        let a = t
+            .feed("KIRI_YTB| 50.0%|1|00:01|NA|NA|3535439|7070878")
+            .unwrap();
+        assert_eq!((a.downloaded, a.total), (Some(13000000 + 3535439), None));
+    }
+
+    #[test]
+    fn tracker_does_not_count_a_retried_stream_twice() {
+        // After a transport error yt-dlp resumes and prints the same Destination again.
+        let mut t = ProgressTracker::new(2);
+        t.feed("KIRI_YTB_TOTAL|1100");
+        t.feed("[download] Destination: /tmp/v.f137.mp4");
+        t.feed("KIRI_YTB| 60.0%|1|00:01|NA|NA|600|1000");
+        t.feed("[download] Destination: /tmp/v.f137.mp4");
+        let p = t.feed("KIRI_YTB| 70.0%|1|00:01|NA|NA|700|1000").unwrap();
+        assert_eq!((p.downloaded, p.total), (Some(700), Some(1100)));
+        assert!(p.fraction < 0.95, "still the video stream: {}", p.fraction);
+    }
+
+    #[test]
+    fn tracker_counts_a_stream_that_was_already_downloaded() {
+        // Restart after the video finished: one finished line with a total and no byte count.
+        let mut t = ProgressTracker::new(2);
+        t.feed("KIRI_YTB_TOTAL|10804411");
+        let v = t.feed("KIRI_YTB|100.0%|NA|NA|NA|NA|NA|4502286").unwrap();
+        assert_eq!((v.downloaded, v.total), (Some(4502286), Some(10804411)));
+        t.feed("[download] Destination: /tmp/v.f251.webm");
+        let a = t
+            .feed("KIRI_YTB| 50.0%|1|00:01|NA|NA|3151062|6302125")
+            .unwrap();
+        assert_eq!(
+            (a.downloaded, a.total),
+            (Some(4502286 + 3151062), Some(10804411))
+        );
+    }
+
+    #[test]
+    fn tracker_bytes_skip_subtitles_and_never_go_backwards() {
+        let mut t = ProgressTracker::new(1);
+        t.feed("[download] Destination: /tmp/v.ko.vtt");
+        assert!(t.feed("KIRI_YTB|100.0%|1|00:00|NA|NA|5000|5000").is_none());
+        t.feed("[download] Destination: /tmp/v.mp4");
+        t.feed("KIRI_YTB| 50.0%|1|00:01|NA|NA|500|1000");
+        let back = t.feed("KIRI_YTB| 40.0%|1|00:01|NA|NA|400|1000").unwrap();
+        assert_eq!((back.downloaded, back.total), (Some(500), Some(1000)));
     }
 
     #[test]
@@ -633,7 +793,7 @@ mod tests {
         assert_eq!(back.fraction, 0.5);
         assert_eq!(
             back.speed.as_deref(),
-            Some("2.0 MB/s"),
+            Some("1.9 MB/s"),
             "speed still updates"
         );
     }

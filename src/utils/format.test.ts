@@ -4,7 +4,7 @@ import type { Dict } from '@/shared/i18n/en';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { failureText, formatBytes, formatDuration, jobDetail } from './format.ts';
+import { failureText, formatBytes, formatDuration, jobDetail, jobRate, jobSize, jobStage } from './format.ts';
 
 // A fake dictionary whose leaves read as their key, so expectations stay readable.
 const t = {
@@ -27,6 +27,8 @@ const job = (state: JobState, extra: Partial<Job> = {}): Job => ({
   progress: 0.48,
   speed: '2.1 MB/s',
   eta: '00:12',
+  downloaded_bytes: null,
+  total_bytes: null,
   output: null,
   work_dir: null,
   original: null,
@@ -44,11 +46,28 @@ void test('formats bytes and durations', () => {
   assert.equal(formatDuration(null), '');
 });
 
-void test('describes a downloading job', () => {
-  assert.equal(
-    jobDetail(job({ kind: 'downloading' }), t),
-    '1080p60 · preset.mp4-h264 · Subs ko · 48% · 2.1 MB/s · 00:12',
-  );
+void test('describes a downloading job without progress numbers', () => {
+  assert.equal(jobDetail(job({ kind: 'downloading' }), t), '1080p60 · preset.mp4-h264 · Subs ko');
+});
+
+void test('formats the downloaded and total size', () => {
+  const d = job({ kind: 'downloading' });
+  assert.equal(jobSize({ ...d, downloaded_bytes: 61341696, total_bytes: 136734310 }), '58.5 MB / 130.4 MB');
+  assert.equal(jobSize({ ...d, downloaded_bytes: 61341696, total_bytes: null }), '58.5 MB');
+  assert.equal(jobSize({ ...d, downloaded_bytes: 0, total_bytes: 136734310 }), '0 B / 130.4 MB');
+  assert.equal(jobSize(d), '');
+});
+
+void test('describes the running stage under the progress bar', () => {
+  const d = job({ kind: 'downloading' }, { downloaded_bytes: 61341696, total_bytes: 136734310 });
+  assert.equal(jobStage(d, t), '58.5 MB / 130.4 MB');
+  assert.equal(jobStage({ ...d, state: { kind: 'encoding' } }, t), 'state.encoding 48%');
+  assert.equal(jobStage({ ...d, state: { kind: 'queued' } }, t), '');
+});
+
+void test('formats speed and eta', () => {
+  assert.equal(jobRate(job({ kind: 'downloading' })), '2.1 MB/s · 00:12');
+  assert.equal(jobRate({ ...job({ kind: 'downloading' }), speed: null, eta: null }), '');
 });
 
 void test('describes audio, encoding and failure', () => {
@@ -59,11 +78,8 @@ void test('describes audio, encoding and failure', () => {
       options: { format_id: null, preset: 'mp3', subtitles: [], auto_subtitles: false, max_height: null },
     },
   );
-  assert.equal(jobDetail(audio, t), 'quality.audio · preset.mp3 · state.encoding 48%');
-  assert.equal(
-    jobDetail({ ...audio, original: '/m/a.webm' }, t),
-    'quality.audio · preset.mp3 · state.encoding 48% · job.encodingSaved',
-  );
+  assert.equal(jobDetail(audio, t), 'quality.audio · preset.mp3');
+  assert.equal(jobDetail({ ...audio, original: '/m/a.webm' }, t), 'quality.audio · preset.mp3 · job.encodingSaved');
   assert.equal(
     jobDetail(job({ kind: 'failed', message: 'ERROR: private' }), t),
     '1080p60 · preset.mp4-h264 · Subs ko · ERROR: private',
@@ -81,9 +97,9 @@ void test('labels file transcode jobs', () => {
     { kind: 'encoding' },
     { source: { kind: 'file', path: '/a/clip.mkv', output_dir: null }, quality_label: '720p' },
   );
-  assert.equal(jobDetail(f, t), 'job.transcode · 720p · preset.mp4-h264 · Subs ko · state.encoding 48%');
+  assert.equal(jobDetail(f, t), 'job.transcode · 720p · preset.mp4-h264 · Subs ko');
   assert.equal(
     jobDetail({ ...f, quality_label: 'original' }, t),
-    'job.transcode · quality.original · preset.mp4-h264 · Subs ko · state.encoding 48%',
+    'job.transcode · quality.original · preset.mp4-h264 · Subs ko',
   );
 });

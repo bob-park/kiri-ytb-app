@@ -6,7 +6,7 @@ import Icon from '@/shared/components/Icon';
 import useExitAnimation from '@/shared/hooks/useExitAnimation';
 import useI18n from '@/shared/hooks/useI18n';
 import { useStore } from '@/shared/store/rootStore';
-import { jobDetail, pct } from '@/utils/format';
+import { jobDetail, jobRate, jobStage, pct } from '@/utils/format';
 
 import { revealItemInDir } from '@tauri-apps/plugin-opener';
 import cx from 'classnames';
@@ -67,41 +67,50 @@ export default function JobRow({ job }: Readonly<JobRowProps>) {
         >
           {jobDetail(job, t)}
         </div>
-        {(running || kind === 'completed') && (
+        {/* Every state keeps the bar and the line under it, so a row never changes height. */}
+        <div
+          role="progressbar"
+          aria-label={job.title}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={kind === 'completed' ? 100 : Math.round(job.progress * 100)}
+          className="bg-track mt-1.5 h-[5px] overflow-hidden rounded-full"
+        >
           <div
-            role="progressbar"
-            aria-label={job.title}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={kind === 'completed' ? 100 : Math.round(job.progress * 100)}
-            className="bg-track mt-1.5 h-[5px] overflow-hidden rounded-full"
-          >
-            <div
-              className={cx('h-full rounded-full transition-[width] duration-400 motion-reduce:transition-none', {
-                'bg-success': kind === 'completed',
-                'animate-flow bg-[length:200%_100%]': running,
-                'bg-(image:--gradient-progress)': kind === 'downloading',
-                'bg-(image:--gradient-progress-encoding)': kind === 'encoding',
-              })}
-              style={{ width: `${kind === 'completed' ? 100 : job.progress * 100}%` }}
-            />
-          </div>
+            className={cx('h-full rounded-full transition-[width] duration-400 motion-reduce:transition-none', {
+              'bg-success': kind === 'completed',
+              'animate-flow bg-[length:200%_100%]': running,
+              'bg-(image:--gradient-progress)': kind === 'downloading',
+              'bg-(image:--gradient-progress-encoding)': kind === 'encoding',
+            })}
+            style={{ width: `${kind === 'completed' ? 100 : job.progress * 100}%` }}
+          />
+        </div>
+        {/* min-h holds the line open while it has no text. */}
+        <div className="text-muted mt-1 flex min-h-[1.5em] justify-between gap-2 text-[10.5px] tabular-nums">
+          <span className="truncate">{jobStage(job, t)}</span>
+          <span className="shrink-0">{jobRate(job)}</span>
+        </div>
+      </div>
+      {/* A fixed-width slot, so the progress bar is the same width in every state and at every percent. */}
+      <div className="flex w-14 shrink-0 justify-center">
+        {kind === 'completed' ? (
+          // Two elements, because pop (transform) and ring (box-shadow) each need their own `animation`.
+          <span className="animate-ring grid shrink-0 rounded-full">
+            <span
+              role="img"
+              aria-label={t.state.completed}
+              className="animate-pop bg-success text-success-content grid h-[22px] w-[22px] place-items-center rounded-full text-[12px] font-bold"
+            >
+              ✓
+            </span>
+          </span>
+        ) : (
+          <span className={cx('chip w-full justify-center tabular-nums', chip)}>
+            {running ? pct(job.progress) : t.state[kind]}
+          </span>
         )}
       </div>
-      {kind === 'completed' ? (
-        // Two elements, because pop (transform) and ring (box-shadow) each need their own `animation`.
-        <span className="animate-ring grid shrink-0 rounded-full">
-          <span
-            role="img"
-            aria-label={t.state.completed}
-            className="animate-pop bg-success text-success-content grid h-[22px] w-[22px] place-items-center rounded-full text-[12px] font-bold"
-          >
-            ✓
-          </span>
-        </span>
-      ) : (
-        <span className={cx('chip', chip)}>{running ? pct(job.progress) : t.state[kind]}</span>
-      )}
       <div className="flex opacity-50 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
         {(running || kind === 'queued') && (
           <button className={ICON_BUTTON} aria-label={t.job.stop} title={t.job.stop} onClick={() => stopJob(job.id)}>

@@ -37,6 +37,10 @@ pub struct Report {
     pub progress: f32,
     pub speed: Option<String>,
     pub eta: Option<String>,
+    /// Bytes downloaded so far, over the whole job (video + audio).
+    pub downloaded_bytes: Option<u64>,
+    /// Exact size of the whole job. None when it is not known exactly (HLS).
+    pub total_bytes: Option<u64>,
     /// Set once, on the report emitted right after the download is saved to the save folder.
     pub original: Option<PathBuf>,
 }
@@ -115,6 +119,8 @@ async fn download_and_save(
                 progress: 1.0,
                 speed: None,
                 eta: None,
+                downloaded_bytes: None,
+                total_bytes: None,
                 original: Some(original.clone()),
             });
             original
@@ -152,6 +158,8 @@ async fn download(
         progress: 0.0,
         speed: None,
         eta: None,
+        downloaded_bytes: None,
+        total_bytes: None,
         original: None,
     });
     let args = ytdlp::download_args(url, &job.options, &cfg.tools, &cfg.work_dir);
@@ -163,6 +171,8 @@ async fn download(
                 progress: p.fraction,
                 speed: p.speed,
                 eta: p.eta,
+                downloaded_bytes: p.downloaded,
+                total_bytes: p.total,
                 original: None,
             });
         }
@@ -233,6 +243,8 @@ async fn encode(
         progress: 0.0,
         speed: None,
         eta: None,
+        downloaded_bytes: None,
+        total_bytes: None,
         original: None,
     });
     match encode_once(job, cfg, cancel, input, &output, hw, report).await {
@@ -277,6 +289,8 @@ async fn encode_once(
                 progress: p,
                 speed: None,
                 eta: None,
+                downloaded_bytes: None,
+                total_bytes: None,
                 original: None,
             });
         }

@@ -374,6 +374,8 @@ impl Engine {
             job.state = JobState::Stopped;
             job.speed = None;
             job.eta = None;
+            job.downloaded_bytes = None;
+            job.total_bytes = None;
         }
         if let Some(t) = self.0.running.lock().unwrap().get(&id) {
             t.cancel();
@@ -426,6 +428,8 @@ impl Engine {
             job.output = None;
             job.speed = None;
             job.eta = None;
+            job.downloaded_bytes = None;
+            job.total_bytes = None;
         }
         self.save();
         self.notify();
@@ -445,6 +449,8 @@ impl Engine {
                 job.progress = 0.0;
                 job.speed = None;
                 job.eta = None;
+                job.downloaded_bytes = None;
+                job.total_bytes = None;
             }
         }
         self.save(); // save first so a forced kill while waiting still leaves jobs queued
@@ -583,6 +589,8 @@ impl Engine {
                 job.progress = r.progress;
                 job.speed = r.speed;
                 job.eta = r.eta;
+                job.downloaded_bytes = r.downloaded_bytes;
+                job.total_bytes = r.total_bytes;
                 changed || saved_original
             }
         };
@@ -615,6 +623,8 @@ impl Engine {
                     }
                     job.speed = None;
                     job.eta = None;
+                    job.downloaded_bytes = None;
+                    job.total_bytes = None;
                     true
                 }
             }
@@ -1128,6 +1138,8 @@ mod tests {
         j.original = Some("/orig.mp4".into());
         j.speed = Some("1.0 MB/s".into());
         j.eta = Some("00:01".into());
+        j.downloaded_bytes = Some(1);
+        j.total_bytes = Some(2);
         q.save(&d.path().join("data/queue.json")).unwrap();
         let engine = engine_at(d.path(), "sleep 30", 1);
         engine.0.shutting_down.store(true, Ordering::SeqCst); // so pump starts nothing
@@ -1135,6 +1147,7 @@ mod tests {
         let j = &engine.list()[0];
         assert_eq!(j.state, JobState::Queued);
         assert_eq!((&j.output, &j.speed, &j.eta), (&None, &None, &None));
+        assert_eq!((j.downloaded_bytes, j.total_bytes), (None, None));
         assert_eq!(j.original.as_deref(), Some(Path::new("/orig.mp4")));
     }
 

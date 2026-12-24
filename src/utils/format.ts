@@ -51,6 +51,29 @@ export function langName(code: string, locale: string): string {
   }
 }
 
+/** A downloading job's size: `58.5 MB / 130.4 MB`, or only the downloaded part when the total is unknown. */
+export function jobSize(job: Job): string {
+  if (job.downloaded_bytes == null) {
+    return '';
+  }
+
+  const done = formatBytes(job.downloaded_bytes) || '0 B';
+
+  return job.total_bytes ? `${done} / ${formatBytes(job.total_bytes)}` : done;
+}
+
+/** The line under a running job's progress bar: the size while downloading, the stage while encoding. */
+export function jobStage(job: Job, t: Dict): string {
+  if (job.state.kind === 'downloading') {
+    return jobSize(job);
+  }
+
+  return job.state.kind === 'encoding' ? `${t.state.encoding} ${pct(job.progress)}` : '';
+}
+
+/** A downloading job's speed and time left. */
+export const jobRate = (job: Job) => [job.speed, job.eta].filter(Boolean).join(' · ');
+
 /** A job row's second line: quality · format · subtitles · per-state info. */
 export function jobDetail(job: Job, t: Dict): string {
   const label = job.quality_label;
@@ -63,13 +86,8 @@ export function jobDetail(job: Job, t: Dict): string {
   }
 
   const s = job.state;
-  if (s.kind === 'downloading') {
-    parts.push([pct(job.progress), job.speed, job.eta].filter(Boolean).join(' · '));
-  } else if (s.kind === 'encoding') {
-    parts.push(`${t.state.encoding} ${pct(job.progress)}`);
-    if (job.original) {
-      parts.push(t.job.encodingSaved);
-    }
+  if (s.kind === 'encoding' && job.original) {
+    parts.push(t.job.encodingSaved);
   } else if (s.kind === 'failed') {
     parts.push(failureText(s.message, t.errors));
   }
