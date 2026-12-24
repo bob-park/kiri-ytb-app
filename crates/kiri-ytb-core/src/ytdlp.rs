@@ -301,11 +301,11 @@ pub fn parse_progress(line: &str) -> Option<Progress> {
             .filter(|s| !s.is_empty() && !s.starts_with("Unknown") && *s != "N/A" && *s != "NA")
             .map(String::from)
     };
-    // Speed arrives as raw bytes/s and is shown as MB/s (units of 1,000,000).
+    // Speed arrives as raw bytes/s and is shown as MB/s in units of 1024², like the sizes.
     let speed = parts
         .next()
         .and_then(|v| v.trim().parse::<f64>().ok())
-        .map(|bps| format!("{:.1} MB/s", bps / 1_000_000.0));
+        .map(|bps| format!("{:.1} MB/s", bps / 1_048_576.0));
     let eta = clean(parts.next());
     let num = |s: Option<&str>| s.and_then(|s| s.trim().parse::<u32>().ok());
     let fraction = match (num(parts.next()), num(parts.next())) {
@@ -351,6 +351,8 @@ pub struct ProgressTracker {
     /// False once a stream had no exact total; the job total is then unknown.
     exact: bool,
     shown_bytes: u64,
+    /// The media file being downloaded; yt-dlp prints its Destination again after a retry.
+    last_media: String,
 }
 
 impl ProgressTracker {
@@ -367,6 +369,7 @@ impl ProgressTracker {
             current: (0, None),
             exact: true,
             shown_bytes: 0,
+            last_media: String::new(),
         }
     }
 
@@ -381,7 +384,8 @@ impl ProgressTracker {
                 .and_then(|e| e.to_str())
                 .unwrap_or("");
             self.skipping = SUBTITLE_EXT.contains(&ext);
-            if !self.skipping {
+            if !self.skipping && path != self.last_media {
+                self.last_media = path.to_string();
                 self.media += 1;
                 self.done.0 += self.current.0;
                 self.done.1 += self.current.1.unwrap_or(0);
@@ -403,7 +407,9 @@ impl ProgressTracker {
             Some(t) => self.current.1 = Some(t),
             None => self.exact = false,
         }
-        let downloaded = p.downloaded.map(|d| {
+        // A stream already on disk (restart) reports one finished line with no byte count.
+        let finished = if p.fraction >= 1.0 { p.total } else { None };
+        let downloaded = p.downloaded.or(finished).map(|d| {
             self.current.0 = self.current.0.max(d);
             self.shown_bytes = self.shown_bytes.max(self.done.0 + self.current.0);
             self.shown_bytes
@@ -613,13 +619,13 @@ mod tests {
     fn parses_progress_lines() {
         let p = parse_progress("KIRI_YTB|  45.3%|2202009.6|00:12").unwrap();
         assert!((p.fraction - 0.453).abs() < 1e-4);
-        assert_eq!(p.speed.as_deref(), Some("2.2 MB/s"));
+        assert_eq!(p.speed.as_deref(), Some("2.1 MB/s"));
         assert_eq!(
             parse_progress("KIRI_YTB|1.0%|450000|00:12")
                 .unwrap()
                 .speed
                 .as_deref(),
-            Some("0.5 MB/s")
+            Some("0.4 MB/s")
         );
         assert_eq!(
             parse_progress("KIRI_YTB|1.0%|NA|00:12").unwrap().speed,
@@ -686,6 +692,36 @@ mod tests {
     }
 
     #[test]
+    fn tracker_does_not_count_a_retried_stream_twice() {
+        // After a transport error yt-dlp resumes and prints the same Destination again.
+        let mut t = ProgressTracker::new(2);
+        t.feed("KIRI_YTB_TOTAL|1100");
+        t.feed("[download] Destination: /tmp/v.f137.mp4");
+        t.feed("KIRI_YTB| 60.0%|1|00:01|NA|NA|600|1000");
+        t.feed("[download] Destination: /tmp/v.f137.mp4");
+        let p = t.feed("KIRI_YTB| 70.0%|1|00:01|NA|NA|700|1000").unwrap();
+        assert_eq!((p.downloaded, p.total), (Some(700), Some(1100)));
+        assert!(p.fraction < 0.95, "still the video stream: {}", p.fraction);
+    }
+
+    #[test]
+    fn tracker_counts_a_stream_that_was_already_downloaded() {
+        // Restart after the video finished: one finished line with a total and no byte count.
+        let mut t = ProgressTracker::new(2);
+        t.feed("KIRI_YTB_TOTAL|10804411");
+        let v = t.feed("KIRI_YTB|100.0%|NA|NA|NA|NA|NA|4502286").unwrap();
+        assert_eq!((v.downloaded, v.total), (Some(4502286), Some(10804411)));
+        t.feed("[download] Destination: /tmp/v.f251.webm");
+        let a = t
+            .feed("KIRI_YTB| 50.0%|1|00:01|NA|NA|3151062|6302125")
+            .unwrap();
+        assert_eq!(
+            (a.downloaded, a.total),
+            (Some(4502286 + 3151062), Some(10804411))
+        );
+    }
+
+    #[test]
     fn tracker_bytes_skip_subtitles_and_never_go_backwards() {
         let mut t = ProgressTracker::new(1);
         t.feed("[download] Destination: /tmp/v.ko.vtt");
@@ -747,7 +783,7 @@ mod tests {
         assert_eq!(back.fraction, 0.5);
         assert_eq!(
             back.speed.as_deref(),
-            Some("2.0 MB/s"),
+            Some("1.9 MB/s"),
             "speed still updates"
         );
     }
