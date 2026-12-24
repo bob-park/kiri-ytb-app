@@ -29,6 +29,10 @@ export type Job = {
   progress: number;
   speed: string | null;
   eta: string | null;
+  /** Bytes downloaded so far, over the whole job (video + audio). */
+  downloaded_bytes: number | null;
+  /** Exact size of the whole job; `null` when it is not known exactly (HLS). */
+  total_bytes: number | null;
   output: string | null;
   work_dir: string | null;
   /** The original saved to the download folder, set as soon as the download finishes. */

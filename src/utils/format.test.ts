@@ -4,7 +4,7 @@ import type { Dict } from '@/shared/i18n/en';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { failureText, formatBytes, formatDuration, jobDetail } from './format.ts';
+import { failureText, formatBytes, formatDuration, jobDetail, jobRate, jobSize } from './format.ts';
 
 // A fake dictionary whose leaves read as their key, so expectations stay readable.
 const t = {
@@ -27,6 +27,8 @@ const job = (state: JobState, extra: Partial<Job> = {}): Job => ({
   progress: 0.48,
   speed: '2.1 MB/s',
   eta: '00:12',
+  downloaded_bytes: null,
+  total_bytes: null,
   output: null,
   work_dir: null,
   original: null,
@@ -44,11 +46,21 @@ void test('formats bytes and durations', () => {
   assert.equal(formatDuration(null), '');
 });
 
-void test('describes a downloading job', () => {
-  assert.equal(
-    jobDetail(job({ kind: 'downloading' }), t),
-    '1080p60 · preset.mp4-h264 · Subs ko · 48% · 2.1 MB/s · 00:12',
-  );
+void test('describes a downloading job without progress numbers', () => {
+  assert.equal(jobDetail(job({ kind: 'downloading' }), t), '1080p60 · preset.mp4-h264 · Subs ko');
+});
+
+void test('formats the downloaded and total size', () => {
+  const d = job({ kind: 'downloading' });
+  assert.equal(jobSize({ ...d, downloaded_bytes: 61341696, total_bytes: 136734310 }), '58.5 MB / 130.4 MB');
+  assert.equal(jobSize({ ...d, downloaded_bytes: 61341696, total_bytes: null }), '58.5 MB');
+  assert.equal(jobSize({ ...d, downloaded_bytes: 0, total_bytes: 136734310 }), '0 B / 130.4 MB');
+  assert.equal(jobSize(d), '');
+});
+
+void test('formats speed and eta', () => {
+  assert.equal(jobRate(job({ kind: 'downloading' })), '2.1 MB/s · 00:12');
+  assert.equal(jobRate({ ...job({ kind: 'downloading' }), speed: null, eta: null }), '');
 });
 
 void test('describes audio, encoding and failure', () => {

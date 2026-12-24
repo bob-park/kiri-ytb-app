@@ -17,6 +17,8 @@ const job = (state: JobState): Job => ({
   progress: 0,
   speed: null,
   eta: null,
+  downloaded_bytes: null,
+  total_bytes: null,
   output: null,
   work_dir: null,
   original: null,
