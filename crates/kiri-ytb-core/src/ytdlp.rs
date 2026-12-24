@@ -215,7 +215,11 @@ pub fn probe_args(url: &str, tools: &Tools) -> Vec<String> {
 
 pub fn download_args(url: &str, o: &JobOptions, tools: &Tools, out_dir: &Path) -> Vec<String> {
     let format = match &o.format_id {
-        Some(id) if !o.preset.is_audio_only() => format!("{id}+bestaudio/{id}"),
+        // H.264 over HLS is MPEG-TS with packets that have no timestamp: ffmpeg refuses to
+        // merge it into mkv (opus audio), but mp4 (m4a audio) works.
+        Some(id) if !o.preset.is_audio_only() => {
+            format!("{id}[protocol^=m3u8][vcodec^=avc1]+bestaudio[ext=m4a]/{id}+bestaudio/{id}")
+        }
         _ => "bestaudio".into(),
     };
     // ffmpeg and ffprobe share a directory, so pass the directory.
@@ -519,7 +523,13 @@ mod tests {
             &PathBuf::from("/c/jobs/1"),
         );
         let s = a.join(" ");
-        assert!(s.starts_with("-f 299+bestaudio/299 --no-playlist"), "{s}");
+        // An H.264 HLS video is paired with m4a so it merges into mp4; anything else is unchanged.
+        assert!(
+            s.starts_with(
+                "-f 299[protocol^=m3u8][vcodec^=avc1]+bestaudio[ext=m4a]/299+bestaudio/299 --no-playlist"
+            ),
+            "{s}"
+        );
         assert!(s.contains("--ffmpeg-location /app/MacOS"), "{s}");
         assert!(s.contains("--js-runtimes deno:/bin/deno"), "{s}");
         assert!(
