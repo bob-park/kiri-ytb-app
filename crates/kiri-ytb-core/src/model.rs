@@ -142,6 +142,12 @@ pub struct Job {
     pub speed: Option<String>,
     #[serde(default)]
     pub eta: Option<String>,
+    /// Bytes downloaded so far, over the whole job (video + audio).
+    #[serde(default)]
+    pub downloaded_bytes: Option<u64>,
+    /// Exact size of the whole job. None when it is not known exactly (HLS).
+    #[serde(default)]
+    pub total_bytes: Option<u64>,
     #[serde(default)]
     pub output: Option<PathBuf>,
     /// The `<save folder>/<title>.kiriytbpart` package holding in-progress files. Chosen on first start.
@@ -245,6 +251,20 @@ mod tests {
                 output_dir: None
             }
         );
+    }
+
+    #[test]
+    fn job_from_an_older_row_has_no_byte_counts() {
+        let j: Job = serde_json::from_value(json!({
+            "id": 1,
+            "source": {"kind": "youtube", "url": "u"},
+            "title": "t",
+            "options": {"format_id": null, "preset": "original", "subtitles": [], "auto_subtitles": false},
+            "state": {"kind": "queued"},
+            "created_at": 0
+        }))
+        .unwrap();
+        assert_eq!((j.downloaded_bytes, j.total_bytes), (None, None));
     }
 
     #[test]

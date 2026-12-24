@@ -245,6 +245,8 @@ mod tests {
             progress,
             speed: None,
             eta: None,
+            downloaded_bytes: None,
+            total_bytes: None,
             output: None,
             work_dir: None,
             original: None,

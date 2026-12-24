@@ -70,6 +70,8 @@ impl QueueState {
             progress: 0.0,
             speed: None,
             eta: None,
+            downloaded_bytes: None,
+            total_bytes: None,
             output: None,
             work_dir: None,
             original: None,
@@ -105,6 +107,8 @@ impl QueueState {
                 j.progress = 0.0;
                 j.speed = None;
                 j.eta = None;
+                j.downloaded_bytes = None;
+                j.total_bytes = None;
             }
         }
     }

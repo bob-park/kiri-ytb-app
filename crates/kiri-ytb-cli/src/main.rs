@@ -261,6 +261,8 @@ mod tests {
             progress,
             speed: Some("2.1 MB/s".into()),
             eta: Some("00:12".into()),
+            downloaded_bytes: None,
+            total_bytes: None,
             output: None,
             work_dir: None,
             original: None,
