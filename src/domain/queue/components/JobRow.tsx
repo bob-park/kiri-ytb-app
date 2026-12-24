@@ -6,7 +6,7 @@ import Icon from '@/shared/components/Icon';
 import useExitAnimation from '@/shared/hooks/useExitAnimation';
 import useI18n from '@/shared/hooks/useI18n';
 import { useStore } from '@/shared/store/rootStore';
-import { jobDetail, jobRate, jobSize, pct } from '@/utils/format';
+import { jobDetail, jobRate, jobStage, pct } from '@/utils/format';
 
 import { revealItemInDir } from '@tauri-apps/plugin-opener';
 import cx from 'classnames';
@@ -87,10 +87,11 @@ export default function JobRow({ job }: Readonly<JobRowProps>) {
             />
           </div>
         )}
-        {kind === 'downloading' && (
-          // min-h keeps the row height steady before the first numbers arrive.
-          <div className="text-muted mt-1 flex min-h-[15px] justify-between gap-2 text-[10.5px] tabular-nums">
-            <span className="truncate">{jobSize(job)}</span>
+        {running && (
+          // Kept through encoding so the row does not change height between the stages;
+          // min-h keeps it steady before the first numbers arrive.
+          <div className="text-muted mt-1 flex min-h-[1.5em] justify-between gap-2 text-[10.5px] tabular-nums">
+            <span className="truncate">{jobStage(job, t)}</span>
             <span className="shrink-0">{jobRate(job)}</span>
           </div>
         )}
